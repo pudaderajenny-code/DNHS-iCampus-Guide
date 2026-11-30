@@ -1,0 +1,3257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>iCampus Guide - DNHS Campus Map</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;500;600;700;800&display=swap"
+      rel="stylesheet">
+
+<style>
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: #eef3f9;
+    color: #1e293b;
+    overflow: hidden;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+
+/* =====================================================
+   MAIN KIOSK
+===================================================== */
+
+.kiosk {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.header {
+    height: 78px;
+    min-height: 78px;
+
+    background: linear-gradient(
+        135deg,
+        #08265a,
+        #0d47a1
+    );
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 25px;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,.20);
+
+    position: relative;
+    z-index: 100;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo {
+    width: 50px;
+    height: 50px;
+
+    border-radius: 12px;
+
+    background: #f4c430;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 25px;
+
+    color: #08265a;
+}
+
+.header-title h1 {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.header-title p {
+    font-size: 11px;
+    opacity: .85;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kiosk-badge {
+    padding: 9px 15px;
+
+    border-radius: 25px;
+
+    background: rgba(255,255,255,.12);
+
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.main {
+    flex: 1;
+
+    display: flex;
+
+    min-height: 0;
+}
+
+
+/* =====================================================
+   LEFT SIDEBAR
+===================================================== */
+
+.sidebar {
+    width: 330px;
+    min-width: 330px;
+
+    background: white;
+
+    border-right: 1px solid #dce4ef;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 50;
+}
+
+.sidebar-top {
+    padding: 20px 20px 15px;
+}
+
+.sidebar-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #08265a;
+}
+
+.sidebar-subtitle {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 3px;
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.search {
+    position: relative;
+    margin-top: 15px;
+}
+
+.search input {
+    width: 100%;
+
+    height: 43px;
+
+    border: 1px solid #d9e2ef;
+
+    border-radius: 11px;
+
+    outline: none;
+
+    padding: 0 15px 0 40px;
+
+    background: #f8fafc;
+
+    font-size: 12px;
+}
+
+.search input:focus {
+    border-color: #0d47a1;
+
+    background: white;
+
+    box-shadow:
+        0 0 0 3px rgba(13,71,161,.08);
+}
+
+.search-icon {
+    position: absolute;
+
+    left: 14px;
+    top: 11px;
+
+    font-size: 17px;
+
+    color: #64748b;
+}
+
+
+/* =====================================================
+   START LOCATION
+===================================================== */
+
+.start-location {
+    margin: 0 20px 12px;
+
+    padding: 13px;
+
+    border-radius: 12px;
+
+    background: #fff9df;
+
+    border: 1px solid #f4d85b;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+}
+
+.start-icon {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 10px;
+
+    background: #f4c430;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 19px;
+}
+
+.start-location h4 {
+    color: #08265a;
+    font-size: 12px;
+}
+
+.start-location p {
+    color: #64748b;
+    font-size: 9px;
+}
+
+
+/* =====================================================
+   BUILDING LIST
+===================================================== */
+
+.building-list {
+    flex: 1;
+
+    overflow-y: auto;
+
+    padding: 0 15px 20px;
+}
+
+.list-title {
+    font-size: 10px;
+
+    font-weight: 700;
+
+    color: #64748b;
+
+    text-transform: uppercase;
+
+    padding: 8px 5px;
+}
+
+.building-item {
+    width: 100%;
+
+    border: none;
+
+    background: white;
+
+    padding: 11px;
+
+    margin-bottom: 7px;
+
+    border-radius: 11px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition: .2s;
+}
+
+.building-item:hover {
+    background: #f1f6ff;
+}
+
+.building-item.active {
+    background: #e9f1ff;
+
+    box-shadow:
+        inset 4px 0 0 #0d47a1;
+}
+
+.building-icon {
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    background: #eaf1fc;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 17px;
+}
+
+.building-item.active .building-icon {
+    background: #0d47a1;
+    color: white;
+}
+
+.building-name {
+    color: #1e293b;
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+.building-description {
+    color: #94a3b8;
+
+    font-size: 9px;
+
+    margin-top: 2px;
+}
+
+
+/* =====================================================
+   MAP AREA
+===================================================== */
+
+.map-area {
+    flex: 1;
+
+    position: relative;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: #dfe8d9;
+}
+
+
+/* =====================================================
+   CAMPUS MAP
+===================================================== */
+
+.campus-map {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    object-position: center;
+
+    user-select: none;
+
+    -webkit-user-drag: none;
+}
+
+
+/* =====================================================
+   SVG ROUTE
+===================================================== */
+
+.route-svg {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+
+    overflow: visible;
+}
+
+.route-line {
+    fill: none;
+
+    stroke: #0d47a1;
+
+    stroke-width: 7;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+    stroke-dasharray: 14 9;
+
+    filter:
+        drop-shadow(0 2px 3px rgba(0,0,0,.35));
+
+    animation: routeMove 1.2s linear infinite;
+}
+
+@keyframes routeMove {
+
+    from {
+        stroke-dashoffset: 23;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+
+}
+
+
+/* =====================================================
+   DESTINATION MARKER
+===================================================== */
+
+.destination-marker {
+    position: absolute;
+
+    transform: translate(-50%, -100%);
+
+    width: 45px;
+    height: 45px;
+
+    border-radius: 50% 50% 50% 0;
+
+    background: #d62828;
+
+    border: 4px solid white;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,.35);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+
+    font-size: 20px;
+
+    z-index: 20;
+
+    animation: markerBounce .7s ease;
+}
+
+@keyframes markerBounce {
+
+    0% {
+        transform:
+            translate(-50%, -100%)
+            scale(.5);
+    }
+
+    70% {
+        transform:
+            translate(-50%, -100%)
+            scale(1.1);
+    }
+
+    100% {
+        transform:
+            translate(-50%, -100%)
+            scale(1);
+    }
+
+}
+
+
+/* =====================================================
+   MAIN GATE MARKER
+===================================================== */
+
+.gate-marker {
+    position: absolute;
+
+    transform: translate(-50%, -50%);
+
+    width: 43px;
+    height: 43px;
+
+    border-radius: 50%;
+
+    background: #f4c430;
+
+    border: 4px solid white;
+
+    box-shadow:
+        0 3px 10px rgba(0,0,0,.35);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 19px;
+
+    z-index: 15;
+}
+
+
+/* =====================================================
+   MAP TITLE
+===================================================== */
+
+.map-title {
+    position: absolute;
+
+    left: 20px;
+    top: 20px;
+
+    background: rgba(255,255,255,.95);
+
+    border-radius: 13px;
+
+    padding: 13px 17px;
+
+    box-shadow:
+        0 4px 15px rgba(0,0,0,.18);
+
+    z-index: 30;
+
+    pointer-events: none;
+}
+
+.map-title h2 {
+    font-size: 15px;
+
+    color: #08265a;
+}
+
+.map-title p {
+    font-size: 9px;
+
+    color: #64748b;
+
+    margin-top: 2px;
+}
+
+
+/* =====================================================
+   INSTRUCTION PANEL
+===================================================== */
+
+.direction-panel {
+    position: absolute;
+
+    right: 20px;
+    top: 20px;
+
+    width: 285px;
+
+    background: white;
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 5px 25px rgba(0,0,0,.20);
+
+    z-index: 40;
+
+    overflow: hidden;
+
+    display: none;
+}
+
+.direction-panel.show {
+    display: block;
+}
+
+.direction-header {
+    background: #08265a;
+
+    color: white;
+
+    padding: 15px;
+}
+
+.direction-header small {
+    font-size: 9px;
+
+    opacity: .75;
+}
+
+.direction-header h3 {
+    font-size: 15px;
+
+    margin-top: 3px;
+}
+
+.route-info {
+    display: flex;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.route-stat {
+    flex: 1;
+
+    padding: 11px;
+
+    text-align: center;
+
+    border-right: 1px solid #e2e8f0;
+}
+
+.route-stat:last-child {
+    border-right: none;
+}
+
+.route-stat strong {
+    display: block;
+
+    color: #0d47a1;
+
+    font-size: 13px;
+}
+
+.route-stat span {
+    display: block;
+
+    color: #94a3b8;
+
+    font-size: 8px;
+
+    margin-top: 2px;
+}
+
+
+/* =====================================================
+   DIRECTIONS
+===================================================== */
+
+.directions {
+    max-height: 190px;
+
+    overflow-y: auto;
+
+    padding: 10px 13px;
+}
+
+.direction-step {
+    display: flex;
+
+    gap: 9px;
+
+    padding: 8px 0;
+
+    border-bottom: 1px solid #f0f3f7;
+}
+
+.direction-step:last-child {
+    border-bottom: none;
+}
+
+.step-number {
+    width: 22px;
+    height: 22px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #e9f1ff;
+
+    color: #0d47a1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 9px;
+
+    font-weight: 700;
+}
+
+.step-text {
+    font-size: 9px;
+
+    color: #475569;
+
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   ROOMS PANEL
+===================================================== */
+
+.rooms {
+    border-top: 1px solid #e2e8f0;
+
+    padding: 12px 15px;
+}
+
+.rooms h4 {
+    color: #08265a;
+
+    font-size: 11px;
+
+    margin-bottom: 8px;
+}
+
+.room-tag {
+    display: inline-block;
+
+    padding: 5px 8px;
+
+    margin: 2px;
+
+    background: #f1f5f9;
+
+    border-radius: 6px;
+
+    color: #475569;
+
+    font-size: 8px;
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.panel-buttons {
+    padding: 0 13px 13px;
+
+    display: flex;
+
+    gap: 7px;
+}
+
+.btn {
+    flex: 1;
+
+    border: none;
+
+    padding: 10px;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 9px;
+
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #0d47a1;
+    color: white;
+}
+
+.btn-secondary {
+    background: #edf2f7;
+    color: #334155;
+}
+
+.btn:hover {
+    opacity: .9;
+}
+
+
+/* =====================================================
+   MAP CONTROLS
+===================================================== */
+
+.map-controls {
+    position: absolute;
+
+    right: 20px;
+    bottom: 20px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    z-index: 40;
+}
+
+.map-button {
+    width: 46px;
+    height: 46px;
+
+    border: none;
+
+    border-radius: 11px;
+
+    background: white;
+
+    color: #08265a;
+
+    font-size: 19px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 13px rgba(0,0,0,.18);
+}
+
+.map-button:hover {
+    background: #f1f5f9;
+}
+
+
+/* =====================================================
+   HINT
+===================================================== */
+
+.map-hint {
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 15px;
+
+    transform: translateX(-50%);
+
+    background: rgba(8,38,90,.93);
+
+    color: white;
+
+    padding: 9px 17px;
+
+    border-radius: 25px;
+
+    font-size: 9px;
+
+    z-index: 35;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   EMPTY SEARCH
+===================================================== */
+
+.no-result {
+    text-align: center;
+
+    padding: 20px 5px;
+
+    color: #94a3b8;
+
+    font-size: 10px;
+
+    display: none;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media(max-width:900px) {
+
+    .sidebar {
+        width: 270px;
+        min-width: 270px;
+    }
+
+    .direction-panel {
+        width: 250px;
+    }
+
+    .header-title h1 {
+        font-size: 17px;
+    }
+}
+
+@media(max-width:650px) {
+
+    body {
+        overflow: auto;
+    }
+
+    .kiosk {
+        height: 100vh;
+    }
+
+    .header {
+        height: 65px;
+        min-height: 65px;
+        padding: 0 13px;
+    }
+
+    .logo {
+        width: 40px;
+        height: 40px;
+        font-size: 19px;
+    }
+
+    .header-title h1 {
+        font-size: 14px;
+    }
+
+    .header-title p {
+        font-size: 8px;
+    }
+
+    .kiosk-badge {
+        display: none;
+    }
+
+    .main {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: 245px;
+        min-height: 245px;
+    }
+
+    .sidebar-top {
+        padding: 12px 15px 8px;
+    }
+
+    .sidebar-title {
+        font-size: 16px;
+    }
+
+    .start-location {
+        margin: 0 15px 8px;
+    }
+
+    .building-list {
+        padding: 0 12px 10px;
+    }
+
+    .direction-panel {
+        right: 10px;
+        top: 10px;
+        width: 235px;
+    }
+
+    .map-title {
+        left: 10px;
+        top: 10px;
+    }
+
+    .map-hint {
+        display: none;
+    }
+
+}
+
+
+/* =====================================================
+   TOUCHSCREEN
+===================================================== */
+
+@media(pointer: coarse) {
+
+    .building-item {
+        min-height: 58px;
+    }
+
+    .map-button {
+        width: 55px;
+        height: 55px;
+    }
+
+    .btn {
+        min-height: 40px;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="kiosk">
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header class="header">
+
+    <div class="logo-area">
+
+        <div class="logo">
+            🏫
+        </div>
+
+        <div class="header-title">
+
+            <h1>
+                iCampus Guide
+            </h1>
+
+            <p>
+                Dumangas National High School
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="header-right">
+
+        <div class="kiosk-badge">
+            🗺️ Campus Navigation Kiosk
+        </div>
+
+    </div>
+
+</header>
+
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<div class="main">
+
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar">
+
+
+    <div class="sidebar-top">
+
+        <div class="sidebar-title">
+            Campus Map
+        </div>
+
+        <div class="sidebar-subtitle">
+            Tap a building to view information and directions.
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <div class="search">
+
+            <span class="search-icon">
+                🔍
+            </span>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search building..."
+                autocomplete="off"
+            >
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         START LOCATION
+    ================================================== -->
+
+    <div class="start-location">
+
+        <div class="start-icon">
+            🚪
+        </div>
+
+        <div>
+
+            <h4>
+                Starting Point
+            </h4>
+
+            <p>
+                Main Gate
+            </p>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         BUILDING LIST
+    ================================================== -->
+
+    <div class="building-list">
+
+        <div class="list-title">
+            School Buildings & Facilities
+        </div>
+
+
+        <div id="buildingContainer">
+
+
+            <!-- MAIN BUILDING -->
+
+            <button
+                class="building-item"
+                data-building="main"
+                onclick="selectBuilding('main')"
+            >
+
+                <div class="building-icon">
+                    🏫
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Main Building
+                    </div>
+
+                    <div class="building-description">
+                        Main school offices and rooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- ADMIN -->
+
+            <button
+                class="building-item"
+                data-building="admin"
+                onclick="selectBuilding('admin')"
+            >
+
+                <div class="building-icon">
+                    🏢
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Admin Building
+                    </div>
+
+                    <div class="building-description">
+                        Administration offices
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- GYM -->
+
+            <button
+                class="building-item"
+                data-building="gym"
+                onclick="selectBuilding('gym')"
+            >
+
+                <div class="building-icon">
+                    🏀
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Gym
+                    </div>
+
+                    <div class="building-description">
+                        School gymnasium
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- LIBRARY -->
+
+            <button
+                class="building-item"
+                data-building="library"
+                onclick="selectBuilding('library')"
+            >
+
+                <div class="building-icon">
+                    📚
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Library
+                    </div>
+
+                    <div class="building-description">
+                        Reading and learning area
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- GRADE 7 -->
+
+            <button
+                class="building-item"
+                data-building="grade7"
+                onclick="selectBuilding('grade7')"
+            >
+
+                <div class="building-icon">
+                    7️⃣
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Grade 7 Building
+                    </div>
+
+                    <div class="building-description">
+                        Grade 7 classrooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- GRADE 8 -->
+
+            <button
+                class="building-item"
+                data-building="grade8"
+                onclick="selectBuilding('grade8')"
+            >
+
+                <div class="building-icon">
+                    8️⃣
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Grade 8 Building
+                    </div>
+
+                    <div class="building-description">
+                        Grade 8 classrooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- GRADE 9 -->
+
+            <button
+                class="building-item"
+                data-building="grade9"
+                onclick="selectBuilding('grade9')"
+            >
+
+                <div class="building-icon">
+                    9️⃣
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Grade 9 Building
+                    </div>
+
+                    <div class="building-description">
+                        Grade 9 classrooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- SHS -->
+
+            <button
+                class="building-item"
+                data-building="shs"
+                onclick="selectBuilding('shs')"
+            >
+
+                <div class="building-icon">
+                    🎓
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        SHS Building
+                    </div>
+
+                    <div class="building-description">
+                        Senior High School rooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- SHS LABS -->
+
+            <button
+                class="building-item"
+                data-building="shslabs"
+                onclick="selectBuilding('shslabs')"
+            >
+
+                <div class="building-icon">
+                    🧪
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        SHS Labs
+                    </div>
+
+                    <div class="building-description">
+                        Senior High School laboratories
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- TLE -->
+
+            <button
+                class="building-item"
+                data-building="tle"
+                onclick="selectBuilding('tle')"
+            >
+
+                <div class="building-icon">
+                    🔧
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        TLE Building
+                    </div>
+
+                    <div class="building-description">
+                        TLE learning rooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- TVL -->
+
+            <button
+                class="building-item"
+                data-building="tvl"
+                onclick="selectBuilding('tvl')"
+            >
+
+                <div class="building-icon">
+                    🛠️
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        TVL Building
+                    </div>
+
+                    <div class="building-description">
+                        TVL facilities
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- SPA -->
+
+            <button
+                class="building-item"
+                data-building="spa"
+                onclick="selectBuilding('spa')"
+            >
+
+                <div class="building-icon">
+                    🎨
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        SPA Building
+                    </div>
+
+                    <div class="building-description">
+                        Special Program in the Arts
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- STE -->
+
+            <button
+                class="building-item"
+                data-building="ste"
+                onclick="selectBuilding('ste')"
+            >
+
+                <div class="building-icon">
+                    🔬
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        STE Building
+                    </div>
+
+                    <div class="building-description">
+                        Science and technology rooms
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- MONFORT -->
+
+            <button
+                class="building-item"
+                data-building="monfort"
+                onclick="selectBuilding('monfort')"
+            >
+
+                <div class="building-icon">
+                    🏛️
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Monfort Hall
+                    </div>
+
+                    <div class="building-description">
+                        School activity hall
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- ALUMNI -->
+
+            <button
+                class="building-item"
+                data-building="alumni"
+                onclick="selectBuilding('alumni')"
+            >
+
+                <div class="building-icon">
+                    👥
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Alumni Hall
+                    </div>
+
+                    <div class="building-description">
+                        Alumni facility
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- AGRI -->
+
+            <button
+                class="building-item"
+                data-building="agri"
+                onclick="selectBuilding('agri')"
+            >
+
+                <div class="building-icon">
+                    🌱
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Agri Room
+                    </div>
+
+                    <div class="building-description">
+                        Agriculture learning area
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- CANTEEN -->
+
+            <button
+                class="building-item"
+                data-building="canteen"
+                onclick="selectBuilding('canteen')"
+            >
+
+                <div class="building-icon">
+                    🍴
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Canteen
+                    </div>
+
+                    <div class="building-description">
+                        School food service area
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- OLD CANTEEN -->
+
+            <button
+                class="building-item"
+                data-building="oldcanteen"
+                onclick="selectBuilding('oldcanteen')"
+            >
+
+                <div class="building-icon">
+                    🍽️
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Old Canteen
+                    </div>
+
+                    <div class="building-description">
+                        Former canteen area
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- COOP -->
+
+            <button
+                class="building-item"
+                data-building="coop"
+                onclick="selectBuilding('coop')"
+            >
+
+                <div class="building-icon">
+                    🏪
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Cooperative
+                    </div>
+
+                    <div class="building-description">
+                        School cooperative
+                    </div>
+
+                </div>
+
+            </button>
+
+
+            <!-- STAGE -->
+
+            <button
+                class="building-item"
+                data-building="stage"
+                onclick="selectBuilding('stage')"
+            >
+
+                <div class="building-icon">
+                    🎤
+                </div>
+
+                <div>
+
+                    <div class="building-name">
+                        Stage
+                    </div>
+
+                    <div class="building-description">
+                        School events area
+                    </div>
+
+                </div>
+
+            </button>
+
+
+        </div>
+
+
+        <div
+            class="no-result"
+            id="noResult"
+        >
+            No building found.
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- =====================================================
+     MAP
+===================================================== -->
+
+<section class="map-area">
+
+
+    <!-- CAMPUS MAP IMAGE -->
+
+    <img
+        src="images/campus-map.png"
+        id="campusMap"
+        class="campus-map"
+        alt="Dumangas National High School Campus Map"
+    >
+
+
+    <!-- =================================================
+         SVG ROUTE
+    ================================================== -->
+
+    <svg
+        class="route-svg"
+        viewBox="0 0 1000 1000"
+        preserveAspectRatio="none"
+    >
+
+        <polyline
+            id="routeLine"
+            class="route-line"
+            points=""
+        />
+
+    </svg>
+
+
+    <!-- =================================================
+         MAIN GATE
+    ================================================== -->
+
+    <div
+        id="gateMarker"
+        class="gate-marker"
+        title="Starting Point - Main Gate"
+    >
+        🚪
+    </div>
+
+
+    <!-- =================================================
+         DESTINATION MARKER
+    ================================================== -->
+
+    <div
+        id="destinationMarker"
+        class="destination-marker"
+        style="display:none;"
+    >
+        📍
+    </div>
+
+
+    <!-- =================================================
+         MAP TITLE
+    ================================================== -->
+
+    <div class="map-title">
+
+        <h2>
+            DNHS Campus Map
+        </h2>
+
+        <p>
+            Tap a building to get directions
+        </p>
+
+    </div>
+
+
+
+    <!-- =================================================
+         DIRECTION PANEL
+    ================================================== -->
+
+    <div
+        class="direction-panel"
+        id="directionPanel"
+    >
+
+        <div class="direction-header">
+
+            <small>
+                ROUTE FROM MAIN GATE
+            </small>
+
+            <h3 id="destinationName">
+                Destination
+            </h3>
+
+        </div>
+
+
+        <div class="route-info">
+
+            <div class="route-stat">
+
+                <strong id="distance">
+                    0 m
+                </strong>
+
+                <span>
+                    Distance
+                </span>
+
+            </div>
+
+
+            <div class="route-stat">
+
+                <strong id="walkingTime">
+                    1 min
+                </strong>
+
+                <span>
+                    Walking Time
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- DIRECTIONS -->
+
+        <div
+            class="directions"
+            id="directions"
+        >
+        </div>
+
+
+        <!-- ROOMS -->
+
+        <div class="rooms">
+
+            <h4>
+                📋 Rooms / Offices
+            </h4>
+
+            <div id="roomsList">
+            </div>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div class="panel-buttons">
+
+            <button
+                class="btn btn-primary"
+                onclick="showRoute()"
+            >
+                🧭 Show Route
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                onclick="resetMap()"
+            >
+                ↻ Reset
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         MAP CONTROLS
+    ================================================== -->
+
+    <div class="map-controls">
+
+        <button
+            class="map-button"
+            onclick="zoomMap(1)"
+            title="Zoom In"
+        >
+            +
+        </button>
+
+        <button
+            class="map-button"
+            onclick="zoomMap(-1)"
+            title="Zoom Out"
+        >
+            −
+        </button>
+
+        <button
+            class="map-button"
+            onclick="resetMap()"
+            title="Reset"
+        >
+            🏫
+        </button>
+
+    </div>
+
+
+
+    <!-- =================================================
+         HINT
+    ================================================== -->
+
+    <div class="map-hint">
+        👆 Tap a building to see its location and direction
+    </div>
+
+
+</section>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+/* =====================================================
+   CAMPUS DATA
+===================================================== */
+
+/*
+    x and y are percentages of your campus map.
+
+    If a marker is not exactly on the building,
+    change its x/y values.
+
+    route = path from MAIN GATE to destination.
+*/
+
+const buildings = {
+
+    main: {
+        name: "Main Building",
+
+        description:
+            "Main school offices and classrooms",
+
+        rooms: [
+            "Principal's Office",
+            "Faculty Room",
+            "Classrooms",
+            "School Offices"
+        ],
+
+        distance: "95 m",
+
+        time: "2 min",
+
+        x: 56,
+        y: 48,
+
+        route: [
+            [17, 83],
+            [25, 78],
+            [34, 70],
+            [43, 61],
+            [50, 54],
+            [56, 48]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight along the main campus pathway.",
+            "Continue toward the center of the campus.",
+            "Follow the path toward the Main Building.",
+            "The Main Building is ahead."
+        ]
+    },
+
+
+    admin: {
+        name: "Admin Building",
+
+        description:
+            "Administration offices",
+
+        rooms: [
+            "Principal's Office",
+            "Administrative Office",
+            "Registrar",
+            "Guidance Office"
+        ],
+
+        distance: "125 m",
+
+        time: "2–3 min",
+
+        x: 72,
+        y: 70,
+
+        route: [
+            [17, 83],
+            [25, 83],
+            [35, 82],
+            [45, 80],
+            [56, 77],
+            [65, 73],
+            [72, 70]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight along the main pathway.",
+            "Continue toward the right side of the campus.",
+            "Follow the pathway toward the administration area.",
+            "The Admin Building is on the right."
+        ]
+    },
+
+
+    gym: {
+        name: "Gym",
+
+        description:
+            "School gymnasium and activity area",
+
+        rooms: [
+            "Gymnasium",
+            "Activity Area",
+            "Sports Equipment Area"
+        ],
+
+        distance: "150 m",
+
+        time: "3 min",
+
+        x: 82,
+        y: 45,
+
+        route: [
+            [17, 83],
+            [27, 82],
+            [38, 78],
+            [50, 70],
+            [62, 61],
+            [72, 53],
+            [82, 45]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Proceed straight into the campus.",
+            "Continue toward the right side.",
+            "Follow the pathway toward the gym area.",
+            "The Gym is ahead on the right."
+        ]
+    },
+
+
+    library: {
+        name: "Library",
+
+        description:
+            "Reading and learning area",
+
+        rooms: [
+            "Reading Area",
+            "Book Section",
+            "Reference Section"
+        ],
+
+        distance: "110 m",
+
+        time: "2 min",
+
+        x: 46,
+        y: 30,
+
+        route: [
+            [17, 83],
+            [22, 76],
+            [28, 67],
+            [34, 57],
+            [39, 45],
+            [43, 36],
+            [46, 30]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight toward the center of the campus.",
+            "Continue along the main pathway.",
+            "Turn toward the upper campus area.",
+            "The Library is nearby."
+        ]
+    },
+
+
+    grade7: {
+        name: "Grade 7 Building",
+
+        description:
+            "Grade 7 classrooms",
+
+        rooms: [
+            "Grade 7 Classrooms"
+        ],
+
+        distance: "75 m",
+
+        time: "2 min",
+
+        x: 37,
+        y: 69,
+
+        route: [
+            [17, 83],
+            [23, 81],
+            [29, 77],
+            [33, 73],
+            [37, 69]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the left side of the campus.",
+            "Continue along the pathway.",
+            "The Grade 7 Building is ahead."
+        ]
+    },
+
+
+    grade8: {
+        name: "Grade 8 Building",
+
+        description:
+            "Grade 8 classrooms",
+
+        rooms: [
+            "Grade 8 Classrooms"
+        ],
+
+        distance: "105 m",
+
+        time: "2 min",
+
+        x: 43,
+        y: 61,
+
+        route: [
+            [17, 83],
+            [23, 80],
+            [29, 75],
+            [35, 69],
+            [39, 65],
+            [43, 61]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight toward the center.",
+            "Continue along the main pathway.",
+            "Turn toward the Grade 8 area.",
+            "The Grade 8 Building is ahead."
+        ]
+    },
+
+
+    grade9: {
+        name: "Grade 9 Building",
+
+        description:
+            "Grade 9 classrooms",
+
+        rooms: [
+            "Grade 9 Classrooms"
+        ],
+
+        distance: "130 m",
+
+        time: "3 min",
+
+        x: 65,
+        y: 56,
+
+        route: [
+            [17, 83],
+            [26, 81],
+            [36, 77],
+            [46, 70],
+            [55, 64],
+            [65, 56]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight into the campus.",
+            "Continue toward the center.",
+            "Follow the pathway toward the Grade 9 area.",
+            "The Grade 9 Building is ahead."
+        ]
+    },
+
+
+    shs: {
+        name: "SHS Building",
+
+        description:
+            "Senior High School building",
+
+        rooms: [
+            "SHS Classrooms",
+            "Faculty Area",
+            "Senior High School Offices"
+        ],
+
+        distance: "165 m",
+
+        time: "3–4 min",
+
+        x: 69,
+        y: 39,
+
+        route: [
+            [17, 83],
+            [26, 81],
+            [37, 76],
+            [48, 67],
+            [56, 57],
+            [63, 48],
+            [69, 39]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight along the campus pathway.",
+            "Continue toward the upper-right area.",
+            "Follow the pathway toward the SHS area.",
+            "The SHS Building is ahead."
+        ]
+    },
+
+
+    shslabs: {
+        name: "SHS Labs",
+
+        description:
+            "Senior High School laboratories",
+
+        rooms: [
+            "Computer Laboratory",
+            "Science Laboratory",
+            "Laboratory Rooms"
+        ],
+
+        distance: "180 m",
+
+        time: "4 min",
+
+        x: 76,
+        y: 35,
+
+        route: [
+            [17, 83],
+            [27, 81],
+            [38, 76],
+            [50, 67],
+            [61, 55],
+            [69, 45],
+            [76, 35]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Proceed along the main pathway.",
+            "Continue toward the SHS area.",
+            "Follow the pathway to the laboratory area.",
+            "The SHS Labs are ahead."
+        ]
+    },
+
+
+    tle: {
+        name: "TLE Building",
+
+        description:
+            "Technology and Livelihood Education area",
+
+        rooms: [
+            "TLE Rooms",
+            "Workshop Area",
+            "Practical Learning Area"
+        ],
+
+        distance: "140 m",
+
+        time: "3 min",
+
+        x: 30,
+        y: 34,
+
+        route: [
+            [17, 83],
+            [19, 75],
+            [22, 66],
+            [25, 55],
+            [27, 44],
+            [30, 34]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the left side.",
+            "Continue along the campus pathway.",
+            "Proceed toward the TLE area.",
+            "The TLE Building is ahead."
+        ]
+    },
+
+
+    tvl: {
+        name: "TVL Building",
+
+        description:
+            "Technical-Vocational-Livelihood facilities",
+
+        rooms: [
+            "TVL Classrooms",
+            "Workshop Rooms",
+            "Practical Areas"
+        ],
+
+        distance: "155 m",
+
+        time: "3 min",
+
+        x: 38,
+        y: 26,
+
+        route: [
+            [17, 83],
+            [20, 75],
+            [24, 66],
+            [28, 55],
+            [32, 41],
+            [38, 26]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the left side.",
+            "Continue along the pathway.",
+            "Follow the route toward the upper-left area.",
+            "The TVL Building is ahead."
+        ]
+    },
+
+
+    spa: {
+        name: "SPA Building",
+
+        description:
+            "Special Program in the Arts",
+
+        rooms: [
+            "Arts Rooms",
+            "Practice Rooms",
+            "Activity Areas"
+        ],
+
+        distance: "175 m",
+
+        time: "4 min",
+
+        x: 58,
+        y: 20,
+
+        route: [
+            [17, 83],
+            [25, 78],
+            [34, 69],
+            [42, 56],
+            [49, 40],
+            [54, 28],
+            [58, 20]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the center of the campus.",
+            "Continue along the main pathway.",
+            "Proceed toward the upper campus.",
+            "The SPA Building is ahead."
+        ]
+    },
+
+
+    ste: {
+        name: "STE Building",
+
+        description:
+            "Science and technology area",
+
+        rooms: [
+            "Science Rooms",
+            "Technology Rooms",
+            "STE Classrooms"
+        ],
+
+        distance: "145 m",
+
+        time: "3 min",
+
+        x: 68,
+        y: 22,
+
+        route: [
+            [17, 83],
+            [27, 80],
+            [38, 73],
+            [48, 62],
+            [57, 45],
+            [63, 31],
+            [68, 22]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Proceed toward the center.",
+            "Continue along the main campus pathway.",
+            "Follow the pathway toward the upper area.",
+            "The STE Building is ahead."
+        ]
+    },
+
+
+    monfort: {
+        name: "Monfort Hall",
+
+        description:
+            "School activity hall",
+
+        rooms: [
+            "Activity Hall",
+            "Meeting Area",
+            "Event Area"
+        ],
+
+        distance: "120 m",
+
+        time: "2–3 min",
+
+        x: 54,
+        y: 38,
+
+        route: [
+            [17, 83],
+            [25, 79],
+            [34, 71],
+            [43, 61],
+            [49, 49],
+            [54, 38]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight toward the center.",
+            "Continue along the pathway.",
+            "Turn toward Monfort Hall.",
+            "Monfort Hall is ahead."
+        ]
+    },
+
+
+    alumni: {
+        name: "Alumni Hall",
+
+        description:
+            "Alumni facility",
+
+        rooms: [
+            "Alumni Office",
+            "Meeting Area"
+        ],
+
+        distance: "135 m",
+
+        time: "3 min",
+
+        x: 61,
+        y: 34,
+
+        route: [
+            [17, 83],
+            [25, 80],
+            [35, 74],
+            [45, 64],
+            [54, 51],
+            [61, 34]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the center.",
+            "Continue along the main pathway.",
+            "Follow the route toward Alumni Hall.",
+            "Alumni Hall is ahead."
+        ]
+    },
+
+
+    agri: {
+        name: "Agri Room",
+
+        description:
+            "Agriculture learning area",
+
+        rooms: [
+            "Agriculture Room",
+            "Practical Learning Area"
+        ],
+
+        distance: "115 m",
+
+        time: "2–3 min",
+
+        x: 48,
+        y: 27,
+
+        route: [
+            [17, 83],
+            [24, 78],
+            [32, 70],
+            [39, 57],
+            [44, 42],
+            [48, 27]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the center of the campus.",
+            "Continue toward the upper area.",
+            "Follow the pathway to the Agriculture area.",
+            "The Agri Room is ahead."
+        ]
+    },
+
+
+    canteen: {
+        name: "Canteen",
+
+        description:
+            "School food service area",
+
+        rooms: [
+            "Food Service Area",
+            "Dining Area"
+        ],
+
+        distance: "85 m",
+
+        time: "2 min",
+
+        x: 48,
+        y: 70,
+
+        route: [
+            [17, 83],
+            [25, 81],
+            [34, 78],
+            [41, 74],
+            [48, 70]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight toward the center.",
+            "Continue along the pathway.",
+            "The Canteen is nearby."
+        ]
+    },
+
+
+    oldcanteen: {
+        name: "Old Canteen",
+
+        description:
+            "Former canteen area",
+
+        rooms: [
+            "Former Food Service Area"
+        ],
+
+        distance: "70 m",
+
+        time: "2 min",
+
+        x: 40,
+        y: 78,
+
+        route: [
+            [17, 83],
+            [24, 82],
+            [31, 81],
+            [40, 78]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the campus interior.",
+            "Continue along the pathway.",
+            "The Old Canteen is nearby."
+        ]
+    },
+
+
+    coop: {
+        name: "Cooperative",
+
+        description:
+            "School cooperative",
+
+        rooms: [
+            "Cooperative Office",
+            "Service Area"
+        ],
+
+        distance: "100 m",
+
+        time: "2 min",
+
+        x: 31,
+        y: 57,
+
+        route: [
+            [17, 83],
+            [22, 77],
+            [26, 69],
+            [29, 62],
+            [31, 57]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk toward the left side.",
+            "Continue along the campus pathway.",
+            "The Cooperative is ahead."
+        ]
+    },
+
+
+    stage: {
+        name: "Stage",
+
+        description:
+            "School events and program area",
+
+        rooms: [
+            "Stage",
+            "Program Area",
+            "Event Area"
+        ],
+
+        distance: "100 m",
+
+        time: "2 min",
+
+        x: 76,
+        y: 65,
+
+        route: [
+            [17, 83],
+            [27, 82],
+            [38, 79],
+            [50, 75],
+            [62, 71],
+            [76, 65]
+        ],
+
+        directions: [
+            "Start at the Main Gate.",
+            "Walk straight into the school.",
+            "Continue toward the right side.",
+            "Follow the pathway toward the event area.",
+            "The Stage is ahead."
+        ]
+    }
+
+};
+
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+let selectedBuilding = null;
+
+let mapScale = 1;
+
+
+/* =====================================================
+   MAP ELEMENTS
+===================================================== */
+
+const mapImage =
+    document.getElementById("campusMap");
+
+const routeLine =
+    document.getElementById("routeLine");
+
+const gateMarker =
+    document.getElementById("gateMarker");
+
+const destinationMarker =
+    document.getElementById("destinationMarker");
+
+const directionPanel =
+    document.getElementById("directionPanel");
+
+
+/* =====================================================
+   MAIN GATE POSITION
+===================================================== */
+
+const gateX = 17;
+const gateY = 83;
+
+
+/* =====================================================
+   SET MAIN GATE POSITION
+===================================================== */
+
+function positionGate() {
+
+    gateMarker.style.left =
+        gateX + "%";
+
+    gateMarker.style.top =
+        gateY + "%";
+}
+
+
+/* =====================================================
+   SELECT BUILDING
+===================================================== */
+
+function selectBuilding(id) {
+
+    if (!buildings[id]) {
+        return;
+    }
+
+    selectedBuilding = id;
+
+    const building =
+        buildings[id];
+
+
+    /* ---------------------------------------------
+       ACTIVE LIST ITEM
+    --------------------------------------------- */
+
+    document
+        .querySelectorAll(".building-item")
+        .forEach(function(item) {
+
+            item.classList.remove("active");
+
+        });
+
+
+    const activeItem =
+        document.querySelector(
+            `[data-building="${id}"]`
+        );
+
+    if (activeItem) {
+        activeItem.classList.add("active");
+    }
+
+
+    /* ---------------------------------------------
+       PANEL INFORMATION
+    --------------------------------------------- */
+
+    document.getElementById(
+        "destinationName"
+    ).textContent = building.name;
+
+
+    document.getElementById(
+        "distance"
+    ).textContent = building.distance;
+
+
+    document.getElementById(
+        "walkingTime"
+    ).textContent = building.time;
+
+
+    /* ---------------------------------------------
+       ROOMS
+    --------------------------------------------- */
+
+    const roomsList =
+        document.getElementById("roomsList");
+
+    roomsList.innerHTML = "";
+
+
+    building.rooms.forEach(function(room) {
+
+        const tag =
+            document.createElement("span");
+
+        tag.className = "room-tag";
+
+        tag.textContent = room;
+
+        roomsList.appendChild(tag);
+
+    });
+
+
+    /* ---------------------------------------------
+       DIRECTIONS
+    --------------------------------------------- */
+
+    const directions =
+        document.getElementById("directions");
+
+    directions.innerHTML = "";
+
+
+    building.directions.forEach(
+        function(text, index) {
+
+            const step =
+                document.createElement("div");
+
+            step.className =
+                "direction-step";
+
+
+            step.innerHTML = `
+
+                <div class="step-number">
+                    ${index + 1}
+                </div>
+
+                <div class="step-text">
+                    ${text}
+                </div>
+
+            `;
+
+            directions.appendChild(step);
+
+        }
+    );
+
+
+    /* ---------------------------------------------
+       SHOW PANEL
+    --------------------------------------------- */
+
+    directionPanel.classList.add("show");
+
+
+    /* ---------------------------------------------
+       SHOW ROUTE
+    --------------------------------------------- */
+
+    drawRoute(building);
+
+}
+
+
+/* =====================================================
+   DRAW ROUTE
+===================================================== */
+
+function drawRoute(building) {
+
+    if (!building) {
+        return;
+    }
+
+
+    /* ---------------------------------------------
+       ROUTE POINTS
+    --------------------------------------------- */
+
+    const points =
+        building.route;
+
+
+    const svgPoints =
+        points
+            .map(function(point) {
+
+                const x =
+                    point[0] * 10;
+
+                const y =
+                    point[1] * 10;
+
+                return `${x},${y}`;
+
+            })
+            .join(" ");
+
+
+    routeLine.setAttribute(
+        "points",
+        svgPoints
+    );
+
+
+    /* ---------------------------------------------
+       DESTINATION MARKER
+    --------------------------------------------- */
+
+    destinationMarker.style.left =
+        building.x + "%";
+
+    destinationMarker.style.top =
+        building.y + "%";
+
+    destinationMarker.style.display =
+        "flex";
+
+
+    /* ---------------------------------------------
+       RESTART MARKER ANIMATION
+    --------------------------------------------- */
+
+    destinationMarker.style.animation =
+        "none";
+
+    void destinationMarker.offsetWidth;
+
+    destinationMarker.style.animation =
+        "markerBounce .7s ease";
+
+}
+
+
+/* =====================================================
+   SHOW ROUTE
+===================================================== */
+
+function showRoute() {
+
+    if (!selectedBuilding) {
+
+        alert(
+            "Please select a building first."
+        );
+
+        return;
+    }
+
+
+    const building =
+        buildings[selectedBuilding];
+
+
+    drawRoute(building);
+
+
+    directionPanel.classList.add("show");
+
+
+    /* ---------------------------------------------
+       SCROLL PANEL TO TOP
+    --------------------------------------------- */
+
+    document.getElementById(
+        "directions"
+    ).scrollTop = 0;
+
+}
+
+
+/* =====================================================
+   RESET MAP
+===================================================== */
+
+function resetMap() {
+
+    selectedBuilding = null;
+
+
+    /* ---------------------------------------------
+       REMOVE ACTIVE ITEMS
+    --------------------------------------------- */
+
+    document
+        .querySelectorAll(".building-item")
+        .forEach(function(item) {
+
+            item.classList.remove("active");
+
+        });
+
+
+    /* ---------------------------------------------
+       REMOVE ROUTE
+    --------------------------------------------- */
+
+    routeLine.setAttribute(
+        "points",
+        ""
+    );
+
+
+    /* ---------------------------------------------
+       REMOVE DESTINATION MARKER
+    --------------------------------------------- */
+
+    destinationMarker.style.display =
+        "none";
+
+
+    /* ---------------------------------------------
+       HIDE PANEL
+    --------------------------------------------- */
+
+    directionPanel.classList.remove(
+        "show"
+    );
+
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const noResult =
+    document.getElementById("noResult");
+
+
+searchInput.addEventListener(
+    "input",
+    function() {
+
+        const search =
+            this.value
+                .toLowerCase()
+                .trim();
+
+
+        let found = false;
+
+
+        document
+            .querySelectorAll(".building-item")
+            .forEach(function(item) {
+
+                const id =
+                    item.dataset.building;
+
+                const building =
+                    buildings[id];
+
+
+                const matches =
+                    building.name
+                        .toLowerCase()
+                        .includes(search);
+
+
+                if (matches) {
+
+                    item.style.display =
+                        "flex";
+
+                    found = true;
+
+                }
+
+                else {
+
+                    item.style.display =
+                        "none";
+
+                }
+
+            });
+
+
+        if (!found && search !== "") {
+
+            noResult.style.display =
+                "block";
+
+        }
+
+        else {
+
+            noResult.style.display =
+                "none";
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ENTER KEY SEARCH
+===================================================== */
+
+searchInput.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key !== "Enter") {
+            return;
+        }
+
+
+        const search =
+            this.value
+                .toLowerCase()
+                .trim();
+
+
+        for (
+            const id in buildings
+        ) {
+
+            const building =
+                buildings[id];
+
+
+            if (
+                building.name
+                    .toLowerCase()
+                    .includes(search)
+            ) {
+
+                selectBuilding(id);
+
+                return;
+
+            }
+
+        }
+
+
+        alert(
+            "Building not found."
+        );
+
+    }
+);
+
+
+/* =====================================================
+   MAP ZOOM
+===================================================== */
+
+function zoomMap(direction) {
+
+    if (direction > 0) {
+
+        mapScale += .1;
+
+    }
+
+    else {
+
+        mapScale -= .1;
+
+    }
+
+
+    if (mapScale < 1) {
+        mapScale = 1;
+    }
+
+    if (mapScale > 2.5) {
+        mapScale = 2.5;
+    }
+
+
+    mapImage.style.transform =
+        `scale(${mapScale})`;
+
+}
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+positionGate();
+
+
+/* =====================================================
+   HANDLE WINDOW RESIZE
+===================================================== */
+
+window.addEventListener(
+    "resize",
+    function() {
+
+        positionGate();
+
+    }
+);
+
+
+/* =====================================================
+   IMAGE ERROR
+===================================================== */
+
+mapImage.addEventListener(
+    "error",
+    function() {
+
+        alert(
+            "Campus map image not found. " +
+            "Please make sure your map image is named " +
+            "'campus-map.png' and is in the same folder."
+        );
+
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1493 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>About</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --blue:#0b2a5b;
+    --blue-light:#174987;
+    --blue-dark:#061a38;
+    --yellow:#f4c430;
+    --yellow-light:#ffe27a;
+    --white:#fff;
+    --text:#182538;
+    --muted:#66758a;
+    --shadow:0 20px 50px rgba(7,31,69,.12);
+    --radius:24px;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:"Poppins",Arial,sans-serif;
+    color:var(--text);
+    background:#edf3f9;
+    line-height:1.7;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    width:420px;
+    height:420px;
+    top:100px;
+    left:-220px;
+    background:rgba(244,196,48,.16);
+    filter:blur(80px);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:-2;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    width:500px;
+    height:500px;
+    right:-260px;
+    bottom:50px;
+    background:rgba(23,73,135,.16);
+    filter:blur(100px);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:-2;
+}
+
+a{
+    color:inherit;
+}
+
+/* HEADER */
+
+header{
+    position:relative;
+    width:100%;
+    min-height:100px;
+    padding:9px 42px;
+    margin:0 0 55px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#0b2a5b;
+    z-index:100;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.brand img{
+    width:72px;
+    height:72px;
+    object-fit:cover;
+    border-radius:50%;
+    background:#fff;
+    border:2px solid var(--yellow);
+    box-shadow:0 0 0 4px rgba(244,196,48,.1);
+}
+
+.brand-text h1{
+    color:#fff;
+    font-size:23px;
+    font-weight:700;
+    line-height:1.2;
+}
+
+.brand-text p{
+    display:none;
+}
+
+nav{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+nav a{
+    position:relative;
+    padding:9px 12px;
+    color:#fff;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:600;
+    border-radius:9px;
+    transition:.25s ease;
+}
+
+nav a:hover{
+    color:#fff;
+    background:rgba(255,255,255,.1);
+    transform:translateY(-1px);
+}
+
+nav a.active{
+    color:var(--blue);
+    background:var(--yellow);
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(244,196,48,.25);
+}
+
+/* HERO */
+
+.hero{
+    position:relative;
+    min-height:470px;
+    margin-top:-55px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:120px 20px 90px;
+    overflow:hidden;
+    color:#fff;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(6,26,56,.94),
+            rgba(11,42,91,.78)
+        ),
+        url("images/background.jfif") center/cover;
+}
+
+.hero::before{
+    content:"";
+    position:absolute;
+    width:420px;
+    height:420px;
+    top:-220px;
+    right:-80px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow:
+        0 0 0 80px rgba(255,255,255,.025),
+        0 0 0 160px rgba(255,255,255,.02);
+}
+
+.hero::after{
+    content:"";
+    position:absolute;
+    width:250px;
+    height:250px;
+    bottom:-150px;
+    left:10%;
+    border-radius:50%;
+    background:rgba(244,196,48,.12);
+    filter:blur(10px);
+}
+
+.hero-content{
+    position:relative;
+    width:min(900px,94%);
+    text-align:center;
+    z-index:2;
+}
+
+.hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 15px;
+    margin-bottom:20px;
+    color:#fff;
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:50px;
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    font-size:11px;
+    font-weight:500;
+    animation:fadeDown .8s ease both;
+}
+
+.hero-badge span{
+    width:7px;
+    height:7px;
+    background:var(--yellow);
+    border-radius:50%;
+    box-shadow:0 0 10px rgba(244,196,48,.9);
+}
+
+.hero h2{
+    max-width:850px;
+    margin:auto;
+    font-size:clamp(36px,6vw,65px);
+    line-height:1.1;
+    letter-spacing:-2px;
+    font-weight:800;
+    animation:fadeUp .8s ease .1s both;
+}
+
+.hero h2 span{
+    color:var(--yellow);
+}
+
+.hero p{
+    max-width:680px;
+    margin:20px auto 0;
+    color:#d8e3f1;
+    font-size:14px;
+    animation:fadeUp .8s ease .2s both;
+}
+
+.hero-line{
+    width:70px;
+    height:4px;
+    margin:28px auto 0;
+    background:var(--yellow);
+    border-radius:20px;
+    animation:grow .8s ease .3s both;
+}
+
+/* MAIN */
+
+main{
+    width:min(1120px,92%);
+    margin:auto;
+    padding:80px 0;
+}
+
+section{
+    margin-bottom:90px;
+    scroll-margin-top:100px;
+}
+
+.section-heading{
+    margin-bottom:30px;
+}
+
+.section-heading.center{
+    text-align:center;
+}
+
+.section-label{
+    display:inline-block;
+    margin-bottom:8px;
+    color:#8b6b00;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+}
+
+.section-heading h2{
+    color:var(--blue);
+    font-size:clamp(25px,4vw,34px);
+    line-height:1.2;
+    letter-spacing:-.5px;
+}
+
+.section-heading p{
+    max-width:650px;
+    margin-top:8px;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.center p{
+    margin-left:auto;
+    margin-right:auto;
+}
+
+/* GLASS CARDS */
+
+.glass-card{
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,.82),
+            rgba(255,255,255,.58)
+        );
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    border:1px solid rgba(255,255,255,.65);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+}
+
+/* ABOUT SCHOOL */
+
+.about-grid{
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:24px;
+}
+
+.about-card{
+    padding:34px;
+}
+
+.about-card h3{
+    color:var(--blue);
+    margin-bottom:14px;
+    font-size:21px;
+}
+
+.about-card p{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:14px;
+}
+
+.about-highlight{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+    margin-top:24px;
+}
+
+.highlight-box{
+    padding:18px;
+    border-radius:16px;
+    background:rgba(11,42,91,.06);
+    border:1px solid rgba(11,42,91,.08);
+}
+
+.highlight-box strong{
+    display:block;
+    color:var(--blue);
+    font-size:18px;
+    margin-bottom:2px;
+}
+
+.highlight-box span{
+    color:var(--muted);
+    font-size:11px;
+}
+
+/* SYSTEM */
+
+.system-card{
+    padding:38px;
+    position:relative;
+    overflow:hidden;
+}
+
+.system-card::before{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    right:-70px;
+    top:-70px;
+    background:rgba(244,196,48,.14);
+    border-radius:50%;
+}
+
+.system-card h3{
+    position:relative;
+    color:var(--blue);
+    font-size:24px;
+    margin-bottom:14px;
+}
+
+.system-card p{
+    position:relative;
+    max-width:850px;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:14px;
+}
+
+/* FEATURES */
+
+.features-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+}
+
+.feature{
+    position:relative;
+    padding:28px 22px;
+    overflow:hidden;
+    transition:.3s ease;
+}
+
+.feature:hover{
+    transform:translateY(-7px);
+    box-shadow:0 25px 55px rgba(7,31,69,.17);
+}
+
+.feature-number{
+    position:absolute;
+    right:16px;
+    top:12px;
+    color:rgba(11,42,91,.08);
+    font-size:38px;
+    font-weight:800;
+}
+
+.feature-icon{
+    width:50px;
+    height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:18px;
+    color:var(--blue);
+    background:rgba(244,196,48,.22);
+    border-radius:15px;
+    font-size:23px;
+    font-weight:700;
+}
+
+.feature h3{
+    color:var(--blue);
+    font-size:17px;
+    margin-bottom:8px;
+}
+
+.feature p{
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.7;
+}
+
+/* PURPOSE */
+
+.purpose{
+    position:relative;
+    padding:42px;
+    color:#fff;
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(6,26,56,.98),
+            rgba(11,42,91,.95)
+        );
+    box-shadow:0 25px 60px rgba(7,31,69,.2);
+}
+
+.purpose::before{
+    content:"";
+    position:absolute;
+    width:300px;
+    height:300px;
+    right:-120px;
+    top:-130px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:
+        0 0 0 60px rgba(255,255,255,.025),
+        0 0 0 120px rgba(255,255,255,.018);
+}
+
+.purpose h2{
+    position:relative;
+    color:#fff;
+    font-size:27px;
+    margin-bottom:12px;
+}
+
+.purpose>p{
+    position:relative;
+    max-width:800px;
+    color:#d4e0ef;
+    font-size:13px;
+}
+
+.purpose-list{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:25px;
+}
+
+.purpose-item{
+    padding:13px 15px;
+    color:#e6eef8;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;
+    font-size:11px;
+}
+
+.purpose-item span{
+    display:inline-flex;
+    width:22px;
+    height:22px;
+    align-items:center;
+    justify-content:center;
+    margin-right:7px;
+    color:var(--blue);
+    background:var(--yellow);
+    border-radius:50%;
+    font-weight:800;
+}
+
+/* DEPED */
+
+.deped-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+}
+
+.deped-card{
+    padding:30px;
+}
+
+.deped-card h3,
+.core-values h3{
+    color:var(--blue);
+    font-size:20px;
+    margin-bottom:13px;
+}
+
+.deped-card p{
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:13px;
+}
+
+.core-values{
+    grid-column:1/-1;
+    padding:30px;
+    border-radius:var(--radius);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(244,196,48,.2),
+            rgba(255,255,255,.7)
+        );
+    border:1px solid rgba(244,196,48,.25);
+    box-shadow:var(--shadow);
+}
+
+.values{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.values span{
+    padding:10px 18px;
+    color:var(--blue);
+    background:#fff;
+    border:1px solid rgba(11,42,91,.08);
+    border-radius:50px;
+    font-size:11px;
+    font-weight:700;
+    box-shadow:0 8px 20px rgba(7,31,69,.06);
+}
+
+/* DEVELOPER */
+
+.developer{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+    padding:28px;
+}
+
+.developer-member{
+    display:flex;
+    align-items:flex-start;
+    gap:15px;
+    padding:20px;
+    background:rgba(255,255,255,.45);
+    border:1px solid rgba(11,42,91,.07);
+    border-radius:18px;
+    transition:.3s ease;
+}
+
+.developer-member:hover{
+    transform:translateY(-4px);
+    background:rgba(255,255,255,.7);
+    box-shadow:0 14px 30px rgba(7,31,69,.08);
+}
+
+.developer-avatar{
+    flex:0 0 52px;
+    width:52px;
+    height:52px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--blue);
+    background:var(--yellow);
+    border-radius:50%;
+    font-size:14px;
+    font-weight:800;
+}
+
+.developer-content h3{
+    color:var(--blue);
+    font-size:16px;
+    margin-bottom:2px;
+}
+
+.developer-role{
+    color:#8b6b00;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.8px;
+}
+
+.developer-content p{
+    margin-top:7px;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.6;
+}
+
+.tech-list{
+    grid-column:1/-1;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    padding-top:8px;
+}
+
+.tech-list span{
+    padding:7px 12px;
+    color:var(--blue);
+    background:rgba(244,196,48,.16);
+    border:1px solid rgba(244,196,48,.25);
+    border-radius:50px;
+    font-size:9px;
+    font-weight:700;
+}
+
+/* FOOTER */
+
+footer{
+    position:relative;
+    padding:28px 20px 20px;
+    text-align:center;
+    color:#b7c7da;
+    background:
+        linear-gradient(
+            145deg,
+            #061a38,
+            #0b2a5b
+        );
+    overflow:hidden;
+}
+
+footer h3{
+    position:relative;
+    margin-bottom:3px;
+    color:var(--yellow);
+    font-size:15px;
+    font-weight:700;
+}
+
+footer p{
+    position:relative;
+    font-size:9px;
+    line-height:1.5;
+}
+
+.footer-line{
+    width:35px;
+    height:2px;
+    margin:10px auto;
+    background:rgba(244,196,48,.7);
+    border-radius:20px;
+}
+
+/* ANIMATIONS */
+
+.reveal{
+    opacity:0;
+    transform:translateY(35px);
+    transition:opacity .7s ease,transform .7s ease;
+}
+
+.reveal.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+@keyframes fadeDown{
+    from{
+        opacity:0;
+        transform:translateY(-20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes grow{
+    from{
+        width:0;
+        opacity:0;
+    }
+    to{
+        width:70px;
+        opacity:1;
+    }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+    header{
+        min-height:88px;
+        padding:8px 24px;
+    }
+
+    .brand img{
+        width:62px;
+        height:62px;
+    }
+
+    .brand-text h1{
+        font-size:19px;
+    }
+
+    nav{
+        gap:4px;
+    }
+
+    nav a{
+        padding:8px 9px;
+        font-size:12px;
+    }
+
+    .features-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .about-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:700px){
+
+    header{
+        min-height:auto;
+        padding:10px 15px;
+        margin-bottom:55px;
+        flex-direction:column;
+        gap:10px;
+    }
+
+    .brand{
+        width:100%;
+        justify-content:center;
+    }
+
+    .brand img{
+        width:55px;
+        height:55px;
+    }
+
+    .brand-text h1{
+        font-size:17px;
+    }
+
+    nav{
+        width:100%;
+        justify-content:center;
+        flex-wrap:wrap;
+    }
+
+    nav a{
+        padding:7px 9px;
+        font-size:11px;
+    }
+
+    .hero{
+        margin-top:-55px;
+        min-height:430px;
+        padding:110px 18px 70px;
+    }
+
+    .hero h2{
+        font-size:clamp(32px,10vw,50px);
+        letter-spacing:-1px;
+    }
+
+    .hero p{
+        font-size:12px;
+    }
+
+    main{
+        width:92%;
+        padding:60px 0;
+    }
+
+    section{
+        margin-bottom:65px;
+    }
+
+    .features-grid,
+    .deped-grid,
+    .developer{
+        grid-template-columns:1fr;
+    }
+
+    .core-values{
+        grid-column:auto;
+    }
+
+    .developer{
+        padding:18px;
+    }
+
+    .tech-list{
+        grid-column:auto;
+    }
+
+    .purpose-list{
+        grid-template-columns:1fr;
+    }
+
+    .purpose,
+    .about-card,
+    .system-card,
+    .deped-card{
+        padding:25px;
+    }
+}
+
+@media(max-width:430px){
+
+    .brand-text h1{
+        font-size:15px;
+    }
+
+    nav a{
+        padding:6px 7px;
+        font-size:10px;
+    }
+
+    .hero-badge{
+        font-size:9px;
+        padding:7px 12px;
+    }
+
+    .hero p{
+        font-size:11px;
+    }
+
+    .section-heading h2{
+        font-size:25px;
+    }
+
+    .developer-member{
+        padding:15px;
+    }
+
+    .developer-avatar{
+        flex-basis:44px;
+        width:44px;
+        height:44px;
+        font-size:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="brand">
+
+        <img
+            src="images/dnhs_logo.jpg"
+            alt="Dumangas National High School Logo"
+        >
+
+        <div class="brand-text">
+            <h1>Dumangas National High School</h1>
+            <p>DNHS iCampus Guide</p>
+        </div>
+
+    </div>
+
+    <!-- ADMIN BUTTON REMOVED -->
+
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="about.html" class="active">About</a>
+    </nav>
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h2>
+            About
+            <span>Dumangas National High School</span>
+        </h2>
+
+        <p>
+            Learn more about the school, the Icampus Guide: A Smart Navigation and Visitor Logging System,
+            its purpose, features, and the people behind the system.
+        </p>
+
+        <div class="hero-line"></div>
+
+    </div>
+
+</section>
+
+<main>
+
+<!-- ABOUT SCHOOL -->
+
+<section class="reveal">
+
+    <div class="section-heading">
+
+        <span class="section-label">
+            About DNHS
+        </span>
+
+        <h2>
+            Dumangas National High School
+        </h2>
+
+        <p>
+            A place where learners are guided toward knowledge,
+            character, responsibility, and service.
+        </p>
+
+    </div>
+
+    <div class="about-grid">
+
+        <div class="glass-card about-card">
+
+            <h3>Our School</h3>
+
+            <p>
+                Dumangas National High School is a public secondary
+                school that serves learners in the community of
+                Dumangas.
+            </p>
+
+            <p>
+                The school provides an environment where students
+                can develop their knowledge, skills, values, and
+                confidence as they prepare for their future.
+            </p>
+
+            <p>
+                Through the support of teachers, parents, school
+                personnel, and the community, the school continues
+                to promote quality education and meaningful learning.
+            </p>
+
+            <div class="about-highlight">
+
+                <div class="highlight-box">
+                    <strong>Education</strong>
+                    <span>Quality learning for every student</span>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Community</strong>
+                    <span>Working together for learners</span>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Values</strong>
+                    <span>Building responsible individuals</span>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Future</strong>
+                    <span>Preparing learners for tomorrow</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="glass-card about-card">
+
+            <h3>DNHS iCampus Guide</h3>
+
+            <p>
+                The DNHS iCampus Guide is a smart navigation and visitor
+                logging system designed to help students, teachers, parents,
+                and visitors easily navigate the school campus.
+            </p>
+
+            <p>
+                It provides an interactive campus map, location information,
+                and suggested walking directions to help users find different
+                areas and facilities within the school.
+            </p>
+
+            <p>
+                The system also provides a convenient visitor logging feature
+                that helps record and monitor campus visitors, supporting a
+                more organized, efficient, and secure school environment.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SYSTEM -->
+
+<section class="reveal">
+
+    <div class="section-heading">
+
+        <span class="section-label">Digital Guide</span>
+
+        <h2>About the System</h2>
+
+    </div>
+
+    <div class="glass-card system-card">
+
+        <h3>What is DNHS iCampus Guide?</h3>
+
+        <p>
+            The DNHS iCampus Guide is a web-based smart navigation and
+            visitor logging system designed to make campus access,
+            navigation, and visitor management more convenient and efficient.
+        </p>
+
+        <p>
+            Users can explore the interactive campus map, locate buildings,
+            offices, classrooms, and other facilities, and follow suggested
+            walking routes to reach their desired destination.
+        </p>
+
+        <p>
+            In addition, the system includes a visitor logging feature that
+            helps record and monitor visitors, promoting a more organized,
+            efficient, and secure school environment.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- FEATURES -->
+
+<section class="reveal">
+
+    <div class="section-heading center">
+
+        <span class="section-label">What It Offers</span>
+
+        <h2>System Features</h2>
+
+    </div>
+
+    <div class="features-grid">
+
+        <div class="glass-card feature">
+
+            <div class="feature-number">01</div>
+            <div class="feature-icon">◎</div>
+
+            <h3>Interactive Campus Map</h3>
+
+            <p>
+                Explore an interactive campus map to easily locate
+                buildings, offices, classrooms, facilities, and other
+                important areas within the school.
+            </p>
+
+        </div>
+
+        <div class="glass-card feature">
+
+            <div class="feature-number">02</div>
+            <div class="feature-icon">➜</div>
+
+            <h3>Smart Walking Directions</h3>
+
+            <p>
+                Find the best walking route to your destination with
+                clear and convenient directions designed to help you
+                navigate the campus efficiently.
+            </p>
+
+        </div>
+
+        <div class="glass-card feature">
+
+            <div class="feature-number">03</div>
+            <div class="feature-icon">▣</div>
+
+            <h3>Visitor Logging</h3>
+
+            <p>
+                Digitally record visitor information and maintain
+                organized visitor records to support efficient monitoring
+                and a safer school environment.
+            </p>
+
+        </div>
+
+        <div class="glass-card feature">
+
+            <div class="feature-number">04</div>
+            <div class="feature-icon">🎙</div>
+
+            <h3>Voice-Assisted Visitor Logging</h3>
+
+            <p>
+                Use voice commands to assist with visitor logging and
+                quickly access system functions, making the visitor
+                registration process faster, easier, and more accessible.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PURPOSE -->
+
+<section class="reveal">
+
+    <div class="purpose">
+
+        <h2>Why Was the System Created?</h2>
+
+        <p>
+            The DNHS iCampus Guide was created to make campus navigation
+            and visitor management easier, faster, and more organized.
+            It provides students, teachers, parents, and visitors with
+            a convenient digital guide for finding locations, following
+            walking directions, and completing visitor registration.
+        </p>
+
+        <div class="purpose-list">
+
+            <div class="purpose-item">
+                <span>✓</span>
+                Make it easier to find rooms, offices, and school facilities.
+            </div>
+
+            <div class="purpose-item">
+                <span>✓</span>
+                Provide clear and convenient walking directions around the campus.
+            </div>
+
+            <div class="purpose-item">
+                <span>✓</span>
+                Make visitor logging faster and more organized.
+            </div>
+
+            <div class="purpose-item">
+                <span>✓</span>
+                Support voice-assisted visitor registration and system access.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- DEPED -->
+
+<section class="reveal">
+
+    <div class="section-heading center">
+
+        <span class="section-label">Our Foundation</span>
+
+        <h2>DepEd Foundation</h2>
+
+        <p>
+            The values and principles that guide the school
+            and its learners.
+        </p>
+
+    </div>
+
+    <div class="deped-grid">
+
+        <div class="glass-card deped-card">
+
+            <h3>DepEd Vision</h3>
+
+            <p>
+                We dream of Filipinos who passionately love
+                their country and whose values and competencies
+                enable them to realize their full potential
+                and contribute meaningfully to nation-building.
+            </p>
+
+            <p>
+                As a learner-centered public institution,
+                the Department of Education continuously
+                improves itself to better serve its stakeholders.
+            </p>
+
+        </div>
+
+        <div class="glass-card deped-card">
+
+            <h3>DepEd Mission</h3>
+
+            <p>
+                To protect and promote the right of every
+                Filipino to quality, equitable, culture-based,
+                and complete basic education.
+            </p>
+
+            <p>
+                Students learn in a child-friendly,
+                gender-sensitive, safe, and motivating
+                environment.
+            </p>
+
+            <p>
+                Teachers facilitate learning and constantly
+                nurture every learner.
+            </p>
+
+        </div>
+
+        <div class="core-values">
+
+            <h3>DepEd Core Values</h3>
+
+            <div class="values">
+
+                <span>Maka-Diyos</span>
+                <span>Maka-tao</span>
+                <span>Makakalikasan</span>
+                <span>Makabansa</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- DEVELOPER -->
+
+<section class="reveal">
+
+    <div class="section-heading">
+
+        <span class="section-label">Behind the System</span>
+
+        <h2>About the Developer</h2>
+
+        <p>
+            ICAMPUS GUIDE: A SMART NAVIGATION AND VISITOR LOGGING SYSTEM
+        </p>
+
+    </div>
+
+    <div class="glass-card developer">
+
+        <div class="developer-member">
+
+            <div class="developer-avatar">M1</div>
+
+            <div class="developer-content">
+
+                <h3>JENNY ANN D. PUDADERA</h3>
+
+                <div class="developer-role">
+                    LEADER/PROGRAMMER
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="developer-member">
+
+            <div class="developer-avatar">M2</div>
+
+            <div class="developer-content">
+
+                <h3>ANGEL KHIE H. ESPINOSA</h3>
+
+                <div class="developer-role">
+                    UI/UX DESIGNER
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="developer-member">
+
+            <div class="developer-avatar">M3</div>
+
+            <div class="developer-content">
+
+                <h3>ARITTA KIA D. DEALLO</h3>
+
+                <div class="developer-role">
+                    UI/UX DESIGNER
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="developer-member">
+
+            <div class="developer-avatar">M4</div>
+
+            <div class="developer-content">
+
+                <h3>JAYMAR S. TERUEL</h3>
+
+                <div class="developer-role">
+                    DOCUMENTER
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="developer-member">
+
+            <div class="developer-avatar">M5</div>
+
+            <div class="developer-content">
+
+                <h3>REEZEL N. SARMIENTO</h3>
+
+                <div class="developer-role">
+                    RESEARCHER
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="developer-member">
+
+            <div class="developer-avatar">M6</div>
+
+            <div class="developer-content">
+
+                <h3>JPEE S. DIOLOSA</h3>
+
+                <div class="developer-role">
+                    DOCUMENTER
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="tech-list">
+
+            <span>HTML</span>
+            <span>CSS</span>
+            <span>JavaScript</span>
+            <span>Interactive Map</span>
+            <span>Firebase</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>Dumangas National High School</p>
+
+    <div class="footer-line"></div>
+
+    <p>© 2026 All Rights Reserved</p>
+
+</footer>
+
+<!-- SCROLL REVEAL SCRIPT -->
+
+<script>
+
+const revealElements =
+    document.querySelectorAll(".reveal");
+
+const revealObserver =
+    new IntersectionObserver(
+        (entries) => {
+
+            entries.forEach((entry) => {
+
+                if(entry.isIntersecting){
+
+                    entry.target.classList.add("show");
+
+                    revealObserver.unobserve(
+                        entry.target
+                    );
+
+                }
+
+            });
+
+        },
+        {
+            threshold:0.12
+        }
+    );
+
+revealElements.forEach((element) => {
+
+    revealObserver.observe(element);
+
+});
+
+</script>
+
+</body>
+</html>

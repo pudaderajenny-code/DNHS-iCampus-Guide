@@ -1,0 +1,3155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNHS Visitor Management System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(135deg, rgba(10,42,94,.90), rgba(18,58,122,.90)),
+        url("images/background.jfif") center/cover fixed;
+    color: white;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0b2a5b;
+    padding: 8px 35px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.20);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-content img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #f4c430;
+    object-fit: cover;
+}
+
+.header-content h1 {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+nav {
+    display: flex;
+    gap: 18px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+nav a:hover {
+    color: #f4c430;
+}
+
+.container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+.card {
+    width: 100%;
+    max-width: 680px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.30);
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.page-header .icon,
+.rating-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: rgba(244,196,48,.15);
+    border: 2px solid #f4c430;
+    color: #f4c430;
+    font-size: 24px;
+}
+
+.page-header h2,
+.choice-title,
+.logout-panel h2,
+.rating-panel h2 {
+    color: #f4c430;
+}
+
+.page-header h2 {
+    font-size: 25px;
+}
+
+.page-header p,
+.choice-subtitle,
+.logout-panel > p,
+.rating-panel > p {
+    margin-top: 5px;
+    color: rgba(255,255,255,.78);
+    font-size: 13px;
+}
+
+/* VOICE ASSISTANT */
+
+.voice-box {
+    text-align: center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(244,196,48,.25);
+    border-radius: 12px;
+    padding: 10px 15px;
+}
+
+.voice-title {
+    color: #f4c430;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.mic {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid #f4c430;
+    background: #f4c430;
+    color: #0b2a5b;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.mic:hover {
+    background: #ffd84d;
+    transform: scale(1.05);
+}
+
+.mic.listening {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: white;
+    animation: pulse 1.2s infinite;
+}
+
+.mic:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,.65); }
+    70% { box-shadow: 0 0 0 16px rgba(239,68,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+
+.status {
+    margin-top: 7px;
+    color: #f4c430;
+    font-weight: 600;
+    font-size: 12px;
+    min-height: 16px;
+}
+
+.question {
+    margin-top: 3px;
+    color: rgba(255,255,255,.75);
+    font-size: 10px;
+    min-height: 14px;
+}
+
+/* PRIVACY */
+
+.privacy-notice {
+    margin-top: 10px;
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    background: rgba(134,239,172,.10);
+    border: 1px solid rgba(134,239,172,.30);
+    border-radius: 8px;
+    color: #d1fae5;
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.privacy-notice i {
+    color: #86efac;
+    margin-right: 5px;
+}
+
+/* FORM */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.input-container {
+    position: relative;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px 40px 11px 13px;
+    border: 2px solid rgba(255,255,255,.20);
+    border-radius: 10px;
+    background: rgba(255,255,255,.10);
+    color: white;
+    outline: none;
+    font-size: 13px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: rgba(255,255,255,.60);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #f4c430;
+    background: rgba(255,255,255,.15);
+}
+
+select {
+    appearance: none;
+    cursor: pointer;
+}
+
+select option {
+    background: #0b2a5b;
+    color: white;
+}
+
+.input-container i {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255,255,255,.45);
+    pointer-events: none;
+}
+
+.buttons, .choice-buttons, .rating-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+button.submit, button.reset,
+.rating-submit, .rating-cancel {
+    flex: 1;
+    border: none;
+    padding: 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submit, .login-choice, .rating-submit {
+    background: #f4c430;
+    color: #0b2a5b;
+}
+
+.submit:disabled, .rating-submit:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.reset, .rating-cancel {
+    background: rgba(255,255,255,.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,.20) !important;
+}
+
+.confirmation, .rating-message {
+    display: none;
+    margin-top: 15px;
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(134,239,172,.12);
+    border: 1px solid rgba(134,239,172,.35);
+    color: #86efac;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* ACCESS CHOICE */
+
+.choice-panel {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.choice-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.choice-subtitle {
+    margin-bottom: 16px;
+}
+
+.choice-btn {
+    flex: 1;
+    border: none;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.choice-btn:hover {
+    transform: translateY(-2px);
+}
+
+.logout-choice {
+    background: rgba(255,255,255,.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,.25);
+}
+
+.view-hidden {
+    display: none !important;
+}
+
+/* LOGOUT */
+
+.logout-panel {
+    display: none;
+    text-align: center;
+}
+
+.logout-panel.active,
+.rating-panel.active {
+    display: block;
+}
+
+.logout-panel h2,
+.rating-panel h2 {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.logout-panel > p {
+    margin-bottom: 18px;
+}
+
+.search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.search-row .input-container {
+    flex: 1;
+}
+
+.search-row button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    background: #f4c430;
+    color: #0b2a5b;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.search-row button:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+.search-result {
+    display: none;
+    text-align: left;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.18);
+}
+
+.search-result.active {
+    display: block;
+}
+
+.search-result p {
+    margin: 7px 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.search-result strong {
+    color: #f4c430;
+}
+
+.logout-action {
+    width: 100%;
+    margin-top: 12px;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    background: #ef4444;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-action:hover {
+    background: #dc2626;
+}
+
+.back-choice {
+    width: 100%;
+    margin-top: 10px;
+    border: 1px solid rgba(255,255,255,.20);
+    padding: 11px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* RATING */
+
+.rating-panel {
+    display: none;
+    text-align: center;
+}
+
+.rating-panel > p {
+    margin: 5px 0 18px;
+}
+
+.stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 18px;
+}
+
+.star {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,.35);
+    font-size: 30px;
+    cursor: pointer;
+    padding: 3px;
+    transition: .15s ease;
+}
+
+.star.active, .star:hover {
+    color: #f4c430;
+    transform: scale(1.1);
+}
+
+.rating-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f4c430;
+    min-height: 20px;
+}
+
+.feedback {
+    width: 100%;
+    min-height: 90px;
+    resize: vertical;
+    padding: 12px;
+    border: 2px solid rgba(255,255,255,.20);
+    border-radius: 10px;
+    background: rgba(255,255,255,.10);
+    color: white;
+    outline: none;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* FOOTER */
+
+.footer {
+    background: #0b2a5b;
+    text-align: center;
+    padding: 14px;
+    font-size: 12px;
+}
+
+/* VISITOR TYPE SELECTION */
+
+.visitor-type-overlay,
+.visitor-category-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3,14,35,.82);
+    backdrop-filter: blur(8px);
+}
+
+.visitor-type-overlay.active,
+.visitor-category-overlay.active {
+    display: flex;
+}
+
+.visitor-type-card,
+.visitor-category-card {
+    width: 100%;
+    max-width: 550px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(145deg,#123d7b,#071d42);
+    border: 1px solid rgba(244,196,48,.55);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    animation: mapChoiceIn .25s ease-out;
+}
+
+.visitor-type-card h2,
+.visitor-category-card h2 {
+    color: #f4c430;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.visitor-type-card p,
+.visitor-category-card p {
+    color: rgba(255,255,255,.78);
+    font-size: 13px;
+    margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+.visitor-type-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    color: #0b2a5b;
+    background: #f4c430;
+    font-size: 30px;
+    box-shadow: 0 0 0 8px rgba(244,196,48,.12);
+}
+
+.visitor-type-options {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+}
+
+.visitor-type-btn {
+    min-height: 125px;
+    padding: 20px 10px;
+    border: 1px solid rgba(244,196,48,.35);
+    border-radius: 14px;
+    background: rgba(255,255,255,.09);
+    color: white;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.visitor-type-btn i {
+    display: block;
+    font-size: 30px;
+    color: #f4c430;
+    margin-bottom: 12px;
+}
+
+.visitor-type-btn span {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.visitor-type-btn:hover,
+.visitor-category-btn:hover {
+    background: #f4c430;
+    color: #0b2a5b;
+    transform: translateY(-4px);
+}
+
+.visitor-type-btn:hover i,
+.visitor-category-btn:hover i {
+    color: #0b2a5b;
+}
+
+.visitor-type-btn:focus-visible,
+.visitor-category-btn:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+.visitor-type-back,
+.visitor-category-back {
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 10px;
+    background: rgba(255,255,255,.10);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.visitor-type-back:hover,
+.visitor-category-back:hover {
+    background: rgba(255,255,255,.2);
+}
+
+/* SECOND VISITOR CATEGORY SELECTION */
+
+.visitor-category-card {
+    max-width: 600px;
+}
+
+.visitor-category-card h2 {
+    font-size: 23px;
+}
+
+.visitor-category-options {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+}
+
+.visitor-category-btn {
+    min-height: 110px;
+    padding: 15px 8px;
+    border: 1px solid rgba(244,196,48,.35);
+    border-radius: 14px;
+    background: rgba(255,255,255,.09);
+    color: white;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.visitor-category-btn i {
+    display: block;
+    font-size: 25px;
+    color: #f4c430;
+    margin-bottom: 10px;
+}
+
+.visitor-category-btn span {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* CAMPUS MAP CHOICE */
+
+.map-choice-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3,14,35,.78);
+    backdrop-filter: blur(8px);
+}
+
+.map-choice-overlay.active {
+    display: flex;
+}
+
+.map-choice-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 30px 25px;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(145deg,#123d7b,#071d42);
+    border: 1px solid rgba(244,196,48,.55);
+    border-radius: 22px;
+    box-shadow: 0 22px 65px rgba(0,0,0,.45);
+    animation: mapChoiceIn .25s ease-out;
+}
+
+@keyframes mapChoiceIn {
+    from { opacity: 0; transform: translateY(12px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.map-choice-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    color: #0b2a5b;
+    background: #f4c430;
+    font-size: 30px;
+    box-shadow: 0 0 0 8px rgba(244,196,48,.12);
+}
+
+.map-choice-card h2 {
+    color: #f4c430;
+    font-size: 23px;
+    margin-bottom: 9px;
+}
+
+.map-choice-card p {
+    color: rgba(255,255,255,.82);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.map-choice-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 23px;
+}
+
+.map-choice-buttons button {
+    flex: 1;
+    border: 0;
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.map-choice-buttons button:hover {
+    transform: translateY(-2px);
+}
+
+.map-yes {
+    background: #f4c430;
+    color: #0b2a5b;
+}
+
+.map-no {
+    background: rgba(255,255,255,.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,.25) !important;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:700px) {
+    header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 15px;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .container {
+        align-items: flex-start;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full {
+        grid-column: auto;
+    }
+
+    .buttons, .choice-buttons, .rating-buttons {
+        flex-direction: column;
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
+
+    .search-row button {
+        width: 100%;
+    }
+
+    .stars {
+        gap: 3px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
+
+@media(max-width:480px) {
+    .visitor-type-card,
+    .visitor-category-card {
+        padding: 22px 15px;
+    }
+
+    .visitor-type-card h2,
+    .visitor-category-card h2 {
+        font-size: 20px;
+    }
+
+    .visitor-type-options {
+        grid-template-columns: 1fr;
+    }
+
+    .visitor-type-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .visitor-type-btn i {
+        margin: 0;
+        font-size: 23px;
+    }
+
+    .visitor-category-options {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .visitor-category-btn {
+        min-height: 100px;
+    }
+
+    .map-choice-card {
+        padding: 25px 18px;
+    }
+
+    .map-choice-card h2 {
+        font-size: 20px;
+    }
+
+    .map-choice-buttons {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIRST VISITOR TYPE SELECTION -->
+
+<div class="visitor-type-overlay" id="visitorTypeOverlay"
+     role="dialog" aria-modal="true"
+     aria-labelledby="visitorTypeTitle">
+
+    <div class="visitor-type-card">
+
+        <div class="visitor-type-icon">
+            <i class="fa-solid fa-users"></i>
+        </div>
+
+        <h2 id="visitorTypeTitle">Welcome to DNHS!</h2>
+
+        <p>
+            Please select your visitor type before
+            proceeding to the registration form.
+        </p>
+
+        <div class="visitor-type-options">
+
+            <button type="button" class="visitor-type-btn"
+                    data-type="New Student">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>New Student</span>
+            </button>
+
+            <button type="button" class="visitor-type-btn"
+                    data-type="Parent/Guardian">
+                <i class="fa-solid fa-users"></i>
+                <span>Parent / Guardian</span>
+            </button>
+
+            <button type="button" class="visitor-type-btn"
+                    data-type="Visitor">
+                <i class="fa-solid fa-user"></i>
+                <span>Visitor</span>
+            </button>
+
+        </div>
+
+        <button type="button" class="visitor-type-back"
+                id="visitorTypeBack">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back
+        </button>
+
+    </div>
+</div>
+
+<!-- SECOND VISITOR CATEGORY SELECTION -->
+
+<div class="visitor-category-overlay" id="visitorCategoryOverlay"
+     role="dialog" aria-modal="true"
+     aria-labelledby="visitorCategoryTitle">
+
+    <div class="visitor-category-card">
+
+        <div class="visitor-type-icon">
+            <i class="fa-solid fa-user-group"></i>
+        </div>
+
+        <h2 id="visitorCategoryTitle">Select Visitor Category</h2>
+
+        <p>
+            Please choose the category that best describes your visit.
+        </p>
+
+        <div class="visitor-category-options">
+
+            <button type="button" class="visitor-category-btn" data-category="Alumni">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>Alumni</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Former Student">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Former Student</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="DepEd Personnel">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span>DepEd Personnel</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Government Official">
+                <i class="fa-solid fa-building-columns"></i>
+                <span>Government Official</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="School Guest">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>School Guest</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="School Partner">
+                <i class="fa-solid fa-handshake"></i>
+                <span>School Partner</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Contractor / Maintenance Personnel">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Contractor / Maintenance</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Supplier / Delivery Personnel">
+                <i class="fa-solid fa-truck"></i>
+                <span>Supplier / Delivery</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Courier / Delivery Rider">
+                <i class="fa-solid fa-box"></i>
+                <span>Courier / Delivery Rider</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Researcher">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Researcher</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Job Applicant">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>Job Applicant</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Resource Speaker">
+                <i class="fa-solid fa-microphone"></i>
+                <span>Resource Speaker</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Media / Press Representative">
+                <i class="fa-solid fa-newspaper"></i>
+                <span>Media / Press Representative</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Volunteer">
+                <i class="fa-solid fa-handshake-angle"></i>
+                <span>Volunteer</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Donor / Sponsor">
+                <i class="fa-solid fa-gift"></i>
+                <span>Donor / Sponsor</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Authorized Representative">
+                <i class="fa-solid fa-id-badge"></i>
+                <span>Authorized Representative</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Event Participant / Guest">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Event Participant / Guest</span>
+            </button>
+            <button type="button" class="visitor-category-btn" data-category="Other Official Visitor">
+                <i class="fa-solid fa-users"></i>
+                <span>Other Official Visitor</span>
+            </button>
+
+        </div>
+
+        <button type="button" class="visitor-category-back"
+                id="visitorCategoryBack">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Visitor Selection
+        </button>
+
+    </div>
+</div>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="header-content">
+        <img src="images/dnhs_logo.jpg" alt="DNHS Logo">
+        <h1>Dumangas National High School</h1>
+    </div>
+
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="map.html">Map</a>
+        <a href="admin.html">Admin</a>
+    </nav>
+
+</header>
+
+<main class="container">
+
+<div class="card">
+
+    <!-- LOGIN / LOGOUT CHOICE -->
+
+    <div class="choice-panel" id="choicePanel">
+
+        <div class="choice-title">Visitor Access</div>
+
+        <div class="choice-subtitle">
+            Choose an option to continue.
+        </div>
+
+        <div class="choice-buttons">
+
+            <button type="button" class="choice-btn login-choice"
+                    id="loginChoice">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Log In
+            </button>
+
+            <button type="button" class="choice-btn logout-choice"
+                    id="logoutChoice">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Log Out
+            </button>
+
+        </div>
+    </div>
+
+    <!-- VISITOR LOGIN FORM -->
+
+    <div id="loginView" class="view-hidden">
+
+        <div class="page-header">
+
+            <div class="icon">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+
+            <h2>Visitor Log Entry</h2>
+            <p>Automatic Voice Registration</p>
+
+        </div>
+
+        <!-- VOICE ASSISTANT -->
+
+        <div class="voice-box">
+
+            <div class="voice-title">
+                <i class="fa-solid fa-microphone"></i>
+                Voice Assistant
+            </div>
+
+            <button type="button" class="mic"
+                    id="micButton"
+                    aria-label="Start voice registration">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+
+            <div class="status" id="status">
+                Click the microphone to start.
+            </div>
+
+            <div class="question" id="question">
+                The system will guide you automatically.
+            </div>
+
+        </div>
+
+        <!-- PRIVACY NOTICE -->
+
+        <div class="privacy-notice">
+            <i class="fa-solid fa-shield-halved"></i>
+            Your personal information is kept private
+            and used only for visitor management.
+        </div>
+
+        <!-- REGISTRATION FORM -->
+
+        <form id="visitorForm">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+
+                    <label for="visitorType">Visitor Type</label>
+
+                    <div class="input-container">
+
+                        <select id="visitorType" required>
+
+                            <option value="" disabled selected>
+                                Select visitor type
+                            </option>
+
+                            <option value="New Student">New Student</option>
+                            <option value="Parent/Guardian">Parent / Guardian</option>
+
+                            <option value="Alumni">Alumni</option>
+                            <option value="Former Student">Former Student</option>
+                            <option value="DepEd Personnel">DepEd Personnel</option>
+                            <option value="Government Official">Government Official</option>
+                            <option value="School Guest">School Guest</option>
+                            <option value="School Partner">School Partner</option>
+                            <option value="Contractor / Maintenance Personnel">Contractor / Maintenance Personnel</option>
+                            <option value="Supplier / Delivery Personnel">Supplier / Delivery Personnel</option>
+                            <option value="Courier / Delivery Rider">Courier / Delivery Rider</option>
+                            <option value="Researcher">Researcher</option>
+                            <option value="Job Applicant">Job Applicant</option>
+                            <option value="Resource Speaker">Resource Speaker</option>
+                            <option value="Media / Press Representative">Media / Press Representative</option>
+                            <option value="Volunteer">Volunteer</option>
+                            <option value="Donor / Sponsor">Donor / Sponsor</option>
+                            <option value="Authorized Representative">Authorized Representative</option>
+                            <option value="Event Participant / Guest">Event Participant / Guest</option>
+                            <option value="Other Official Visitor">Other Official Visitor</option>
+
+                        </select>
+
+                        <i class="fa-solid fa-users"></i>
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="fullName">Full Name</label>
+
+                    <div class="input-container">
+
+                        <input type="text" id="fullName"
+                               placeholder="Enter full name"
+                               autocomplete="name"
+                               maxlength="80"
+                               required>
+
+                        <i class="fa-solid fa-user"></i>
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="contactNumber">
+                        Contact Number (Optional)
+                    </label>
+
+                    <div class="input-container">
+
+                        <input type="tel" id="contactNumber"
+                               placeholder="Enter contact number"
+                               autocomplete="tel"
+                               maxlength="16">
+
+                        <i class="fa-solid fa-phone"></i>
+
+                    </div>
+                </div>
+
+                <div class="form-group full">
+
+                    <label for="address">Complete Address</label>
+
+                    <div class="input-container">
+
+                        <input type="text" id="address"
+                               placeholder="Enter complete address"
+                               autocomplete="street-address"
+                               maxlength="150"
+                               required>
+
+                        <i class="fa-solid fa-location-dot"></i>
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="personToVisit">Person to Visit</label>
+
+                    <div class="input-container">
+
+                        <input type="text" id="personToVisit"
+                               placeholder="Enter person to visit"
+                               maxlength="80"
+                               required>
+
+                        <i class="fa-solid fa-user-tie"></i>
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="purposeOfVisit">Purpose of Visit</label>
+
+                    <div class="input-container">
+
+                        <select id="purposeOfVisit" required>
+
+                            <option value="" disabled selected>
+                                Select purpose of visit
+                            </option>
+
+                            <option value="Meeting">Meeting</option>
+                            <option value="Official Business">Official Business</option>
+                            <option value="School Inquiry">School Inquiry</option>
+                            <option value="Parent/Guardian Visit">Parent/Guardian Visit</option>
+                            <option value="Student Concern">Student Concern</option>
+                            <option value="Teacher/Staff Concern">Teacher/Staff Concern</option>
+                            <option value="Document Request">Document Request</option>
+                            <option value="Pick-up/Drop-off">Pick-up/Drop-off</option>
+                            <option value="Appointment">Appointment</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+
+                        <i class="fa-solid fa-clipboard-list"></i>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" class="submit" id="submitButton">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Submit Visitor Log
+                </button>
+
+                <button type="button" class="reset" id="resetButton">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Clear
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- VISITOR LOGOUT SEARCH -->
+
+    <div class="logout-panel" id="logoutPanel">
+
+        <div class="rating-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Visitor Log Out</h2>
+
+        <p>Search the name you used when you logged in.</p>
+
+        <div class="search-row">
+
+            <div class="input-container">
+
+                <input type="text" id="logoutSearchName"
+                       placeholder="Search full name"
+                       autocomplete="off">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+            </div>
+
+            <button type="button" id="searchVisitorButton">
+                <i class="fa-solid fa-search"></i>
+                Search
+            </button>
+
+        </div>
+
+        <div class="search-result" id="searchResult">
+
+            <p>
+                <strong>Visitor Type:</strong>
+                <span id="resultVisitorType"></span>
+            </p>
+
+            <p>
+                <strong>Full Name:</strong>
+                <span id="resultName"></span>
+            </p>
+
+            <p>
+                <strong>Person to Visit:</strong>
+                <span id="resultPerson"></span>
+            </p>
+
+            <p>
+                <strong>Purpose:</strong>
+                <span id="resultPurpose"></span>
+            </p>
+
+            <p>
+                <strong>Login Time:</strong>
+                <span id="resultLoginTime"></span>
+            </p>
+
+            <button type="button" class="logout-action"
+                    id="confirmLogoutButton">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Log Out
+            </button>
+
+        </div>
+
+        <button type="button" class="back-choice"
+                id="logoutBackButton">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back
+        </button>
+
+    </div>
+
+    <!-- RATING AND FEEDBACK -->
+
+    <div class="rating-panel" id="ratingPanel">
+
+        <div class="rating-icon">
+            <i class="fa-solid fa-star"></i>
+        </div>
+
+        <h2>Rate Your Visit</h2>
+
+        <p>Please rate your experience before logging out.</p>
+
+        <div class="stars" id="stars">
+
+            <button type="button" class="star" data-rating="1" aria-label="1 star">
+                <i class="fa-solid fa-star"></i>
+            </button>
+
+            <button type="button" class="star" data-rating="2" aria-label="2 stars">
+                <i class="fa-solid fa-star"></i>
+            </button>
+
+            <button type="button" class="star" data-rating="3" aria-label="3 stars">
+                <i class="fa-solid fa-star"></i>
+            </button>
+
+            <button type="button" class="star" data-rating="4" aria-label="4 stars">
+                <i class="fa-solid fa-star"></i>
+            </button>
+
+            <button type="button" class="star" data-rating="5" aria-label="5 stars">
+                <i class="fa-solid fa-star"></i>
+            </button>
+
+        </div>
+
+        <div class="rating-label" id="ratingLabel">
+            Select a rating
+        </div>
+
+        <textarea class="feedback" id="logoutFeedback"
+                  placeholder="Optional feedback about your visit..."></textarea>
+
+        <div class="rating-buttons">
+
+            <button type="button" class="rating-submit"
+                    id="logoutSubmit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Submit Rating &amp; Log Out
+            </button>
+
+            <button type="button" class="rating-cancel"
+                    id="ratingCancel">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back
+            </button>
+
+        </div>
+
+        <div class="rating-message" id="ratingMessage">
+            <i class="fa-solid fa-circle-check"></i>
+            Rating saved successfully. You have been logged out.
+        </div>
+
+    </div>
+
+    <div class="confirmation" id="confirmation">
+        <i class="fa-solid fa-circle-check"></i>
+        Visitor information submitted successfully.
+    </div>
+
+</div>
+</main>
+
+<!-- CAMPUS MAP CHOICE -->
+
+<div class="map-choice-overlay" id="mapChoiceOverlay"
+     role="dialog" aria-modal="true"
+     aria-labelledby="mapChoiceTitle">
+
+    <div class="map-choice-card">
+
+        <div class="map-choice-icon">
+            <i class="fa-solid fa-map-location-dot"></i>
+        </div>
+
+        <h2 id="mapChoiceTitle">Visitor Log Submitted!</h2>
+
+        <p>
+            Your visitor information has been saved successfully.
+            <br>
+            Would you like to open the DNHS campus map
+            to find your destination?
+        </p>
+
+        <div class="map-choice-buttons">
+
+            <button type="button" class="map-yes" id="mapChoiceYes">
+                <i class="fa-solid fa-map"></i>
+                YES, SHOW MAP
+            </button>
+
+            <button type="button" class="map-no" id="mapChoiceNo">
+                <i class="fa-solid fa-house"></i>
+                NO, GO HOME
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<footer class="footer">
+    © 2026 Dumangas National High School | All Rights Reserved
+</footer>
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    doc,
+    updateDoc,
+    serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+    getDatabase,
+    ref,
+    set,
+    update
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA7QotvUj-yofLHUInizE4NczBwanMDdg",
+    authDomain: "dnhs-visitor-management-f2a16.firebaseapp.com",
+    projectId: "dnhs-visitor-management-f2a16",
+    storageBucket: "dnhs-visitor-management-f2a16.firebasestorage.app",
+    messagingSenderId: "472955077880",
+    appId: "1:472955077880:web:02f2a2a78788787e0e70d",
+    measurementId: "G-JFCKPJN158",
+    databaseURL: "https://dnhs-visitor-management-f2a16-default-rtdb.firebaseio.com/"
+};
+
+let app;
+let db;
+let realtimeDB;
+
+try {
+    app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    realtimeDB = getDatabase(app);
+    console.log("Firestore initialized successfully.");
+    console.log("Realtime Database initialized successfully.");
+} catch (error) {
+    console.error("Firebase initialization error:", error);
+}
+
+const visitorCollection = db
+    ? collection(db, "visitor_logs")
+    : null;
+
+/* NORMALIZE NAME */
+
+function normalizeName(name) {
+    return String(name || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+}
+
+/* FORMAT TIMESTAMP */
+
+function formatTimestamp(timestamp) {
+
+    if (!timestamp) return "Recorded";
+
+    try {
+
+        let date;
+
+        if (typeof timestamp.toDate === "function") {
+            date = timestamp.toDate();
+        } else if (timestamp instanceof Date) {
+            date = timestamp;
+        } else {
+            date = new Date(timestamp);
+        }
+
+        if (isNaN(date.getTime())) return "Recorded";
+
+        return date.toLocaleString("en-PH", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+    } catch (error) {
+        console.error("Timestamp formatting error:", error);
+        return "Recorded";
+    }
+}
+
+/* SAVE VISITOR LOGIN TO FIREBASE */
+
+window.saveVisitorToFirebase = async function(visitor) {
+
+    if (!db || !visitorCollection) {
+        throw new Error("Firebase database is not initialized.");
+    }
+
+    if (!visitor) {
+        throw new Error("Visitor information is missing.");
+    }
+
+    const visitorData = {
+
+        visitorType: String(visitor.visitorType || "").trim(),
+        fullName: String(visitor.fullName || "").trim(),
+        contactNumber: String(visitor.contactNumber || "").trim(),
+        address: String(visitor.address || "").trim(),
+        personToVisit: String(visitor.personToVisit || "").trim(),
+        purposeOfVisit: String(visitor.purposeOfVisit || "").trim(),
+
+        status: "Logged In",
+        rating: null,
+        feedback: "",
+
+        loginTimestamp: serverTimestamp(),
+        logoutTimestamp: null,
+        logoutTime: "",
+        createdAt: serverTimestamp()
+
+    };
+
+    if (
+        !visitorData.visitorType ||
+        !visitorData.fullName ||
+        !visitorData.address ||
+        !visitorData.personToVisit ||
+        !visitorData.purposeOfVisit
+    ) {
+        throw new Error("Please complete all required fields.");
+    }
+
+    const documentReference = await addDoc(
+        visitorCollection,
+        visitorData
+    );
+
+    // Mirror the visitor record to Realtime Database for live monitoring.
+    // Firestore remains the primary record used by the existing search flow.
+    if (realtimeDB) {
+        try {
+            const realtimeVisitorData = {
+                ...visitorData,
+                loginTimestamp: new Date().toISOString(),
+                createdAt: new Date().toISOString(),
+                logoutTimestamp: null,
+                firestoreDocumentId: documentReference.id
+            };
+
+            await set(
+                ref(realtimeDB, "visitor_logs/" + documentReference.id),
+                realtimeVisitorData
+            );
+        } catch (realtimeError) {
+            console.error("Realtime Database visitor mirror failed:", realtimeError);
+            // Do not undo a successful Firestore registration.
+        }
+    }
+
+    console.log("Visitor saved:", documentReference.id);
+
+    return {
+        id: documentReference.id,
+        ...visitorData
+    };
+};
+
+/* SEARCH ACTIVE VISITOR */
+
+window.searchVisitorByName = async function(searchName) {
+
+    if (!db || !visitorCollection) {
+        throw new Error("Firebase database is not initialized.");
+    }
+
+    const cleanSearchName = normalizeName(searchName);
+
+    if (!cleanSearchName) return null;
+
+    const snapshot = await getDocs(visitorCollection);
+
+    const exactMatches = [];
+    const partialMatches = [];
+
+    snapshot.forEach(function(documentSnapshot) {
+
+        const data = documentSnapshot.data() || {};
+
+        const databaseName = normalizeName(data.fullName);
+
+        if (!databaseName) return;
+
+        const currentStatus = String(data.status || "")
+            .trim()
+            .toLowerCase()
+            .replace(/[_-]+/g, " ")
+            .replace(/\s+/g, " ");
+
+        const activeStatuses = [
+            "logged in",
+            "loggedin",
+            "active",
+            "checked in",
+            "checkedin"
+        ];
+
+        const inactiveStatuses = [
+            "logged out",
+            "loggedout",
+            "inactive",
+            "checked out",
+            "checkedout"
+        ];
+
+        const hasLogoutData = Boolean(
+            data.logoutTimestamp ||
+            String(data.logoutTime || "").trim()
+        );
+
+        const isLoggedIn =
+            activeStatuses.includes(currentStatus) ||
+            (
+                !currentStatus &&
+                !hasLogoutData &&
+                data.logoutTimestamp == null &&
+                !String(data.logoutTime || "").trim()
+            );
+
+        const isLoggedOut =
+            inactiveStatuses.includes(currentStatus) ||
+            hasLogoutData;
+
+        if (isLoggedOut || !isLoggedIn) return;
+
+        const visitor = {
+            id: documentSnapshot.id,
+            ...data,
+            loginTimeText: formatTimestamp(
+                data.loginTimestamp || data.createdAt
+            )
+        };
+
+        if (databaseName === cleanSearchName) {
+            exactMatches.push(visitor);
+        } else if (databaseName.includes(cleanSearchName)) {
+            partialMatches.push(visitor);
+        }
+
+    });
+
+    function newestFirst(a, b) {
+
+        const aTime =
+            a.loginTimestamp &&
+            typeof a.loginTimestamp.toMillis === "function"
+                ? a.loginTimestamp.toMillis()
+                : 0;
+
+        const bTime =
+            b.loginTimestamp &&
+            typeof b.loginTimestamp.toMillis === "function"
+                ? b.loginTimestamp.toMillis()
+                : 0;
+
+        return bTime - aTime;
+    }
+
+    exactMatches.sort(newestFirst);
+    partialMatches.sort(newestFirst);
+
+    if (exactMatches.length) return exactMatches[0];
+    if (partialMatches.length) return partialMatches[0];
+
+    return null;
+};
+
+/* UPDATE VISITOR LOGOUT, RATING AND FEEDBACK */
+
+window.updateVisitorLogoutInFirebase = async function(
+    visitorId,
+    rating,
+    feedback
+) {
+
+    if (!db) {
+        throw new Error("Firebase database is not initialized.");
+    }
+
+    if (!visitorId) {
+        throw new Error("Visitor ID is missing.");
+    }
+
+    if (!rating || rating < 1 || rating > 5) {
+        throw new Error("Please provide a valid rating from 1 to 5.");
+    }
+
+    const visitorReference = doc(db, "visitor_logs", visitorId);
+
+    const logoutDate = new Date();
+
+    const formattedLogoutTime = logoutDate.toLocaleString("en-PH", {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+
+    const logoutData = {
+
+        status: "Logged Out",
+        rating: Number(rating),
+        feedback: String(feedback || "").trim(),
+        logoutTimestamp: serverTimestamp(),
+        logoutTime: formattedLogoutTime,
+        updatedAt: serverTimestamp()
+
+    };
+
+    await updateDoc(visitorReference, logoutData);
+
+    // Update the Realtime Database copy so the admin view can reflect logout.
+    if (realtimeDB) {
+        try {
+            await update(
+                ref(realtimeDB, "visitor_logs/" + visitorId),
+                {
+                    status: "Logged Out",
+                    rating: Number(rating),
+                    feedback: String(feedback || "").trim(),
+                    logoutTimestamp: logoutDate.toISOString(),
+                    logoutTime: formattedLogoutTime,
+                    updatedAt: logoutDate.toISOString()
+                }
+            );
+        } catch (realtimeError) {
+            console.error("Realtime Database logout mirror failed:", realtimeError);
+        }
+    }
+
+    console.log("Visitor logout saved:", visitorId);
+
+    return {
+        success: true,
+        logoutTime: formattedLogoutTime
+    };
+};
+
+window.firebaseReady = true;
+
+console.log("DNHS Firebase functions are ready.");
+
+</script>
+
+<!-- MAIN JAVASCRIPT -->
+
+<script>
+
+"use strict";
+
+/* ELEMENTS */
+
+const choicePanel = document.getElementById("choicePanel");
+const loginView = document.getElementById("loginView");
+const logoutPanel = document.getElementById("logoutPanel");
+const ratingPanel = document.getElementById("ratingPanel");
+
+const loginChoice = document.getElementById("loginChoice");
+const logoutChoice = document.getElementById("logoutChoice");
+
+const visitorTypeOverlay =
+    document.getElementById("visitorTypeOverlay");
+
+const visitorTypeBack =
+    document.getElementById("visitorTypeBack");
+
+const visitorTypeButtons =
+    document.querySelectorAll(".visitor-type-btn");
+
+const visitorCategoryOverlay =
+    document.getElementById("visitorCategoryOverlay");
+
+const visitorCategoryButtons =
+    document.querySelectorAll(".visitor-category-btn");
+
+const visitorCategoryBack =
+    document.getElementById("visitorCategoryBack");
+
+const visitorTypeSelect =
+    document.getElementById("visitorType");
+
+const visitorForm = document.getElementById("visitorForm");
+const resetButton = document.getElementById("resetButton");
+const submitButton = document.getElementById("submitButton");
+const confirmation = document.getElementById("confirmation");
+
+const mapChoiceOverlay =
+    document.getElementById("mapChoiceOverlay");
+
+const mapChoiceYes = document.getElementById("mapChoiceYes");
+const mapChoiceNo = document.getElementById("mapChoiceNo");
+
+const statusElement = document.getElementById("status");
+const questionElement = document.getElementById("question");
+const micButton = document.getElementById("micButton");
+
+const logoutSearchName =
+    document.getElementById("logoutSearchName");
+
+const searchVisitorButton =
+    document.getElementById("searchVisitorButton");
+
+const searchResult = document.getElementById("searchResult");
+
+const confirmLogoutButton =
+    document.getElementById("confirmLogoutButton");
+
+const logoutBackButton =
+    document.getElementById("logoutBackButton");
+
+const ratingCancel = document.getElementById("ratingCancel");
+const logoutSubmit = document.getElementById("logoutSubmit");
+const ratingMessage = document.getElementById("ratingMessage");
+const ratingLabel = document.getElementById("ratingLabel");
+const logoutFeedback = document.getElementById("logoutFeedback");
+
+const starButtons = document.querySelectorAll(".star");
+
+const fullNameInput = document.getElementById("fullName");
+const contactInput = document.getElementById("contactNumber");
+const addressInput = document.getElementById("address");
+const personInput = document.getElementById("personToVisit");
+
+let selectedRating = 0;
+let selectedVisitor = null;
+let selectedVisitorType = "";
+
+/* INPUT VALIDATION PATTERNS */
+
+// Letters, spaces, periods, apostrophes, and hyphens.
+const namePattern = /^[\p{L}\s.'’-]+$/u;
+
+// Letters, numbers, spaces, and common address punctuation.
+const addressPattern = /^[\p{L}\p{N}\s.,#/'’-]+$/u;
+
+// Optional + followed by 7 to 15 digits.
+const phonePattern = /^\+?\d{7,15}$/;
+
+/* RESTRICT INVALID CHARACTERS */
+
+function restrictInput(input, allowedCharacters) {
+
+    input.addEventListener("input", function() {
+
+        const originalValue = this.value;
+        const cursorPosition = this.selectionStart;
+
+        let cleanedValue = "";
+
+        for (const character of originalValue) {
+            if (allowedCharacters.test(character)) {
+                cleanedValue += character;
+            }
+        }
+
+        if (originalValue !== cleanedValue) {
+
+            const removedBeforeCursor =
+                originalValue.slice(0, cursorPosition).length -
+                cleanedValue.slice(0, cursorPosition).length;
+
+            this.value = cleanedValue;
+
+            const newPosition = Math.max(
+                0,
+                cursorPosition - removedBeforeCursor
+            );
+
+            this.setSelectionRange(newPosition, newPosition);
+        }
+
+    });
+
+}
+
+/* FULL NAME VALIDATION */
+
+restrictInput(
+    fullNameInput,
+    /[\p{L}\s.'’-]/u
+);
+
+/* PERSON TO VISIT VALIDATION */
+
+restrictInput(
+    personInput,
+    /[\p{L}\s.'’-]/u
+);
+
+/* ADDRESS VALIDATION */
+
+restrictInput(
+    addressInput,
+    /[\p{L}\p{N}\s.,#/'’-]/u
+);
+
+/* CONTACT NUMBER VALIDATION */
+
+contactInput.addEventListener("input", function() {
+
+    let value = this.value;
+
+    // Remove all characters except digits and plus signs.
+    value = value.replace(/[^\d+]/g, "");
+
+    // Keep the plus sign only when it is the first character.
+    const hasLeadingPlus = value.startsWith("+");
+
+    value = value.replace(/\+/g, "");
+
+    // Limit the number of digits to 15.
+    value = value.slice(0, 15);
+
+    this.value = (hasLeadingPlus ? "+" : "") + value;
+
+});
+
+/* VALIDATE ALL FORM VALUES */
+
+function validateVisitorInputs(
+    fullName,
+    contactNumber,
+    address,
+    personToVisit
+) {
+
+    if (!namePattern.test(fullName)) {
+
+        alert(
+            "Invalid Full Name. Please use letters, spaces, periods, apostrophes, or hyphens only."
+        );
+
+        fullNameInput.focus();
+
+        return false;
+    }
+
+    if (!namePattern.test(personToVisit)) {
+
+        alert(
+            "Invalid Person to Visit. Please enter a valid name."
+        );
+
+        personInput.focus();
+
+        return false;
+    }
+
+    if (!addressPattern.test(address)) {
+
+        alert(
+            "Invalid address. Please enter a valid complete address."
+        );
+
+        addressInput.focus();
+
+        return false;
+    }
+
+    if (
+        contactNumber &&
+        !phonePattern.test(contactNumber)
+    ) {
+
+        alert(
+            "Invalid contact number. Enter 7 to 15 digits. You may use + at the beginning."
+        );
+
+        contactInput.focus();
+
+        return false;
+    }
+
+    return true;
+}
+
+/* PAGE NAVIGATION */
+
+function showLogin() {
+
+    choicePanel.classList.add("view-hidden");
+    loginView.classList.add("view-hidden");
+
+    logoutPanel.classList.remove("active");
+    ratingPanel.classList.remove("active");
+
+    visitorCategoryOverlay.classList.remove("active");
+    visitorTypeOverlay.classList.add("active");
+
+    selectedVisitorType = "";
+    visitorTypeSelect.value = "";
+
+    confirmation.style.display = "none";
+    ratingMessage.style.display = "none";
+
+}
+
+function showChoices() {
+
+    visitorTypeOverlay.classList.remove("active");
+    visitorCategoryOverlay.classList.remove("active");
+
+    choicePanel.classList.remove("view-hidden");
+    loginView.classList.add("view-hidden");
+
+    logoutPanel.classList.remove("active");
+    ratingPanel.classList.remove("active");
+
+    confirmation.style.display = "none";
+    ratingMessage.style.display = "none";
+
+    selectedVisitorType = "";
+    visitorTypeSelect.value = "";
+
+    if (typeof window.resetVoice === "function") {
+        window.resetVoice();
+    }
+}
+
+function showLogoutSearch() {
+
+    choicePanel.classList.add("view-hidden");
+    loginView.classList.add("view-hidden");
+
+    ratingPanel.classList.remove("active");
+    logoutPanel.classList.add("active");
+
+    searchResult.classList.remove("active");
+
+    logoutSearchName.value = "";
+    selectedVisitor = null;
+
+    setTimeout(function() {
+        logoutSearchName.focus();
+    }, 100);
+}
+
+function showLogoutRating() {
+
+    choicePanel.classList.add("view-hidden");
+    loginView.classList.add("view-hidden");
+
+    logoutPanel.classList.remove("active");
+    ratingPanel.classList.add("active");
+
+    ratingMessage.style.display = "none";
+}
+
+/* ACCESS BUTTONS */
+
+loginChoice.addEventListener("click", showLogin);
+logoutChoice.addEventListener("click", showLogoutSearch);
+logoutBackButton.addEventListener("click", showChoices);
+
+/* FIRST VISITOR TYPE SELECTION */
+
+visitorTypeButtons.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        selectedVisitorType = this.dataset.type;
+
+        if (selectedVisitorType === "Visitor") {
+
+            visitorTypeOverlay.classList.remove("active");
+            visitorCategoryOverlay.classList.add("active");
+
+            return;
+        }
+
+        openRegistrationForm(selectedVisitorType);
+
+    });
+
+});
+
+/* SECOND VISITOR CATEGORY SELECTION */
+
+visitorCategoryButtons.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        const selectedCategory = this.dataset.category;
+
+        selectedVisitorType = selectedCategory;
+
+        visitorTypeSelect.value = selectedCategory;
+
+        visitorCategoryOverlay.classList.remove("active");
+        visitorTypeOverlay.classList.remove("active");
+
+        openRegistrationForm(selectedCategory);
+
+    });
+
+});
+
+/* OPEN REGISTRATION FORM */
+
+function openRegistrationForm(visitorType) {
+
+    selectedVisitorType = visitorType;
+
+    visitorTypeSelect.value = visitorType;
+
+    visitorTypeOverlay.classList.remove("active");
+    visitorCategoryOverlay.classList.remove("active");
+
+    choicePanel.classList.add("view-hidden");
+    loginView.classList.remove("view-hidden");
+
+    confirmation.style.display = "none";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+    fullNameInput.focus();
+
+    statusElement.textContent =
+        "Selected: " + visitorType;
+
+    questionElement.textContent =
+        "You may type your information or use the voice assistant.";
+
+}
+
+/* BACK TO FIRST VISITOR SELECTION */
+
+visitorTypeBack.addEventListener("click", function() {
+    showChoices();
+});
+
+visitorCategoryBack.addEventListener("click", function() {
+
+    visitorCategoryOverlay.classList.remove("active");
+
+    visitorTypeOverlay.classList.add("active");
+
+});
+
+/* KEEP VISITOR TYPE UPDATED */
+
+visitorTypeSelect.addEventListener("change", function() {
+    selectedVisitorType = this.value;
+});
+
+/* MAP CHOICE */
+
+mapChoiceYes.addEventListener("click", function() {
+    window.location.href = "map.html";
+});
+
+mapChoiceNo.addEventListener("click", function() {
+    window.location.href = "home.html";
+});
+
+/* VISITOR FORM SUBMISSION */
+
+visitorForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const visitorType = visitorTypeSelect.value.trim();
+
+    const fullName = fullNameInput.value.trim();
+
+    const contactNumber = contactInput.value.trim();
+
+    const address = addressInput.value.trim();
+
+    const personToVisit = personInput.value.trim();
+
+    const purposeOfVisit =
+        document.getElementById("purposeOfVisit").value.trim();
+
+    if (!visitorType) {
+
+        alert("Please select your visitor type.");
+
+        visitorTypeOverlay.classList.add("active");
+
+        return;
+    }
+
+    if (
+        !fullName ||
+        !address ||
+        !personToVisit ||
+        !purposeOfVisit
+    ) {
+
+        alert("Please complete all required fields. Contact Number is optional.");
+
+        return;
+    }
+
+    // Validate the input values before saving.
+    if (!validateVisitorInputs(
+        fullName,
+        contactNumber,
+        address,
+        personToVisit
+    )) {
+        return;
+    }
+
+    const visitor = {
+
+        visitorType: visitorType,
+        fullName: fullName,
+        contactNumber: contactNumber,
+        address: address,
+        personToVisit: personToVisit,
+        purposeOfVisit: purposeOfVisit
+
+    };
+
+    submitButton.disabled = true;
+
+    submitButton.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+    try {
+
+        if (typeof window.saveVisitorToFirebase !== "function") {
+
+            throw new Error(
+                "Firebase is not ready. Please refresh the page and try again."
+            );
+        }
+
+        await window.saveVisitorToFirebase(visitor);
+
+        confirmation.style.display = "block";
+
+        statusElement.textContent =
+            "Visitor log saved successfully.";
+
+        questionElement.textContent =
+            "Thank you for visiting Dumangas National High School.";
+
+        visitorForm.reset();
+
+        selectedVisitorType = "";
+
+        if (typeof window.resetVoice === "function") {
+            window.resetVoice();
+        }
+
+        mapChoiceOverlay.classList.add("active");
+
+        mapChoiceYes.focus();
+
+    } catch (error) {
+
+        console.error("Visitor save error:", error);
+
+        alert(
+            "Unable to save visitor information.\n\n" +
+            error.message
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+
+        submitButton.innerHTML =
+            '<i class="fa-solid fa-paper-plane"></i> Submit Visitor Log';
+
+    }
+
+});
+
+/* RESET FORM */
+
+resetButton.addEventListener("click", function() {
+
+    visitorForm.reset();
+
+    selectedVisitorType = "";
+
+    confirmation.style.display = "none";
+
+    statusElement.textContent =
+        "Click the microphone to start.";
+
+    questionElement.textContent =
+        "The system will guide you automatically.";
+
+    if (typeof window.resetVoice === "function") {
+        window.resetVoice();
+    }
+
+});
+
+/* SEARCH VISITOR */
+
+searchVisitorButton.addEventListener("click", async function() {
+
+    const name = logoutSearchName.value.trim();
+
+    if (!name) {
+
+        alert("Please enter your full name.");
+
+        logoutSearchName.focus();
+
+        return;
+    }
+
+    searchVisitorButton.disabled = true;
+
+    searchVisitorButton.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Searching...';
+
+    try {
+
+        if (typeof window.searchVisitorByName !== "function") {
+
+            throw new Error(
+                "Firebase search function could not be loaded."
+            );
+        }
+
+        const visitor = await window.searchVisitorByName(name);
+
+        if (!visitor) {
+
+            searchResult.classList.remove("active");
+
+            alert(
+                "No active visitor record found for that name. " +
+                "Please check the name you used when logging in."
+            );
+
+            return;
+        }
+
+        selectedVisitor = visitor;
+
+        document.getElementById("resultVisitorType").textContent =
+            visitor.visitorType || "Visitor";
+
+        document.getElementById("resultName").textContent =
+            visitor.fullName || name;
+
+        document.getElementById("resultPerson").textContent =
+            visitor.personToVisit || "-";
+
+        document.getElementById("resultPurpose").textContent =
+            visitor.purposeOfVisit || "-";
+
+        document.getElementById("resultLoginTime").textContent =
+            visitor.loginTimeText || "Recorded";
+
+        searchResult.classList.add("active");
+
+    } catch (error) {
+
+        console.error("Visitor search error:", error);
+
+        alert(
+            "Unable to search visitor.\n\n" +
+            error.message
+        );
+
+    } finally {
+
+        searchVisitorButton.disabled = false;
+
+        searchVisitorButton.innerHTML =
+            '<i class="fa-solid fa-search"></i> Search';
+
+    }
+
+});
+
+/* ENTER KEY SEARCH */
+
+logoutSearchName.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        searchVisitorButton.click();
+
+    }
+
+});
+
+/* CONTINUE TO RATING BEFORE LOGOUT */
+
+confirmLogoutButton.addEventListener("click", function() {
+
+    if (!selectedVisitor) {
+
+        alert("Please search your name first.");
+
+        return;
+    }
+
+    showLogoutRating();
+
+});
+
+/* RETURN FROM RATING */
+
+ratingCancel.addEventListener("click", function() {
+
+    selectedRating = 0;
+
+    starButtons.forEach(function(star) {
+        star.classList.remove("active");
+    });
+
+    ratingLabel.textContent = "Select a rating";
+
+    logoutFeedback.value = "";
+
+    logoutPanel.classList.add("active");
+    ratingPanel.classList.remove("active");
+
+    searchResult.classList.toggle(
+        "active",
+        !!selectedVisitor
+    );
+
+});
+
+/* STAR RATING */
+
+starButtons.forEach(function(star) {
+
+    star.addEventListener("click", function() {
+
+        selectedRating = Number(
+            star.getAttribute("data-rating")
+        );
+
+        starButtons.forEach(function(item) {
+
+            const itemRating = Number(
+                item.getAttribute("data-rating")
+            );
+
+            item.classList.toggle(
+                "active",
+                itemRating <= selectedRating
+            );
+
+        });
+
+        const labels = {
+            1: "1 - Needs Improvement",
+            2: "2 - Fair",
+            3: "3 - Good",
+            4: "4 - Very Good",
+            5: "5 - Excellent"
+        };
+
+        ratingLabel.textContent = labels[selectedRating];
+
+    });
+
+});
+
+/* SUBMIT RATING AND LOG OUT */
+
+logoutSubmit.addEventListener("click", async function() {
+
+    if (!selectedVisitor || !selectedVisitor.id) {
+
+        alert("Please search your name first.");
+
+        return;
+    }
+
+    if (!selectedRating) {
+
+        alert("Please select a rating before logging out.");
+
+        return;
+    }
+
+    logoutSubmit.disabled = true;
+
+    logoutSubmit.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+    try {
+
+        if (
+            typeof window.updateVisitorLogoutInFirebase !== "function"
+        ) {
+
+            throw new Error(
+                "Firebase logout function could not be loaded."
+            );
+        }
+
+        const logoutResult =
+            await window.updateVisitorLogoutInFirebase(
+                selectedVisitor.id,
+                selectedRating,
+                logoutFeedback.value.trim()
+            );
+
+        ratingMessage.innerHTML =
+            '<i class="fa-solid fa-circle-check"></i> ' +
+            'Logout saved successfully.<br>Logout Time: ' +
+            (logoutResult.logoutTime || "Recorded");
+
+        ratingMessage.style.display = "block";
+
+        setTimeout(function() {
+
+            selectedRating = 0;
+
+            starButtons.forEach(function(star) {
+                star.classList.remove("active");
+            });
+
+            ratingLabel.textContent = "Select a rating";
+
+            logoutFeedback.value = "";
+
+            selectedVisitor = null;
+
+            logoutSearchName.value = "";
+
+            searchResult.classList.remove("active");
+
+            ratingMessage.style.display = "none";
+
+            showChoices();
+
+        }, 1800);
+
+    } catch (error) {
+
+        console.error("Logout Firebase error:", error);
+
+        alert(
+            "Unable to record your logout.\n\n" +
+            error.message
+        );
+
+    } finally {
+
+        logoutSubmit.disabled = false;
+
+        logoutSubmit.innerHTML =
+            '<i class="fa-solid fa-right-from-bracket"></i> Submit Rating & Log Out';
+
+    }
+
+});
+
+/* VOICE ASSISTANT - SPEECH RECOGNITION */
+
+(function() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+
+        micButton.disabled = true;
+
+        statusElement.textContent =
+            "Voice recognition is not supported.";
+
+        questionElement.textContent =
+            "Please use a supported browser such as Google Chrome.";
+
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-PH";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+
+    const fields = [
+
+        {
+            id: "fullName",
+            question: "Please say your full name.",
+            type: "text"
+        },
+
+        {
+            id: "contactNumber",
+            question: "Please say your contact number.",
+            type: "number"
+        },
+
+        {
+            id: "address",
+            question: "Please say your complete address.",
+            type: "text"
+        },
+
+        {
+            id: "personToVisit",
+            question: "Please say the name of the person you want to visit.",
+            type: "text"
+        },
+
+        {
+            id: "purposeOfVisit",
+            question: "Please say your purpose of visit. For example, meeting or school inquiry.",
+            type: "purpose"
+        }
+
+    ];
+
+    let currentFieldIndex = 0;
+    let isListening = false;
+    let isRunning = false;
+    let retryTimer = null;
+
+    /* TEXT TO SPEECH */
+
+    function speak(message) {
+
+        if (!("speechSynthesis" in window)) return;
+
+        window.speechSynthesis.cancel();
+
+        const utterance =
+            new SpeechSynthesisUtterance(message);
+
+        utterance.lang = "en-PH";
+        utterance.rate = 0.95;
+
+        window.speechSynthesis.speak(utterance);
+
+    }
+
+    function updateStatus(message) {
+        statusElement.textContent = message;
+    }
+
+    function updateQuestion(message) {
+        questionElement.textContent = message;
+    }
+
+    /* PURPOSE RECOGNITION */
+
+    function getPurposeMatch(transcript) {
+
+        const text = transcript.toLowerCase().trim();
+
+        const purposes = [
+
+            {
+                value: "Meeting",
+                words: ["meeting", "meetings"]
+            },
+
+            {
+                value: "Official Business",
+                words: ["official business", "official"]
+            },
+
+            {
+                value: "School Inquiry",
+                words: ["school inquiry", "inquiry", "inquire"]
+            },
+
+            {
+                value: "Parent/Guardian Visit",
+                words: ["parent", "guardian", "parent guardian"]
+            },
+
+            {
+                value: "Student Concern",
+                words: ["student concern", "student"]
+            },
+
+            {
+                value: "Teacher/Staff Concern",
+                words: ["teacher", "staff concern", "teacher concern"]
+            },
+
+            {
+                value: "Document Request",
+                words: ["document request", "documents", "document"]
+            },
+
+            {
+                value: "Pick-up/Drop-off",
+                words: ["pick up", "pickup", "drop off", "dropoff"]
+            },
+
+            {
+                value: "Appointment",
+                words: ["appointment", "appointments"]
+            },
+
+            {
+                value: "Other",
+                words: ["other"]
+            }
+
+        ];
+
+        for (const purpose of purposes) {
+
+            if (
+                purpose.words.some(word => text.includes(word))
+            ) {
+                return purpose.value;
+            }
+
+        }
+
+        return null;
+    }
+
+    /* START LISTENING */
+
+    function startListening() {
+
+        if (!isRunning || isListening) return;
+
+        try {
+
+            isListening = true;
+
+            micButton.classList.add("listening");
+
+            updateStatus("Listening...");
+
+            recognition.start();
+
+        } catch (error) {
+
+            isListening = false;
+
+            micButton.classList.remove("listening");
+
+            updateStatus("Could not start microphone. Try again.");
+
+        }
+
+    }
+
+    /* ASK CURRENT QUESTION */
+
+    function askCurrentQuestion() {
+
+        if (!isRunning) return;
+
+        if (currentFieldIndex >= fields.length) {
+
+            isRunning = false;
+
+            micButton.classList.remove("listening");
+
+            updateStatus("Voice registration completed.");
+
+            updateQuestion(
+                "Review your information, then submit the form."
+            );
+
+            speak(
+                "Voice registration completed. Please review your information and submit the form."
+            );
+
+            return;
+        }
+
+        const field = fields[currentFieldIndex];
+
+        updateStatus("Voice assistant is ready.");
+        updateQuestion(field.question);
+
+        speak(field.question);
+
+        setTimeout(function() {
+            startListening();
+        }, 900);
+
+    }
+
+    /* MICROPHONE BUTTON */
+
+    micButton.addEventListener("click", function() {
+
+        if (isListening) {
+
+            try {
+                recognition.stop();
+            } catch (error) {}
+
+            isListening = false;
+            isRunning = false;
+
+            micButton.classList.remove("listening");
+
+            updateStatus("Voice recognition stopped.");
+
+            updateQuestion(
+                "Click the microphone to start again."
+            );
+
+            return;
+        }
+
+        if (!isRunning) {
+
+            currentFieldIndex = 0;
+            isRunning = true;
+
+        }
+
+        askCurrentQuestion();
+
+    });
+
+    /* SPEECH RESULT */
+
+    recognition.onresult = function(event) {
+
+        const result =
+            event.results[event.results.length - 1];
+
+        const transcript =
+            result[0].transcript.trim();
+
+        isListening = false;
+
+        micButton.classList.remove("listening");
+
+        const field = fields[currentFieldIndex];
+
+        const input = document.getElementById(field.id);
+
+        if (field.type === "purpose") {
+
+            const matchedPurpose =
+                getPurposeMatch(transcript);
+
+            if (!matchedPurpose) {
+
+                updateStatus("Purpose not recognized.");
+
+                updateQuestion(
+                    "Please say one of the available purposes."
+                );
+
+                speak(
+                    "I did not recognize that purpose. Please try again."
+                );
+
+                retryTimer = setTimeout(function() {
+                    startListening();
+                }, 1200);
+
+                return;
+            }
+
+            input.value = matchedPurpose;
+
+        } else {
+
+            let cleanedTranscript = transcript;
+
+            if (field.type === "number") {
+
+                cleanedTranscript =
+                    transcript.replace(/[^\d+]/g, "");
+
+                if (!cleanedTranscript) {
+                    cleanedTranscript = transcript;
+                }
+
+                // Apply the same contact number restrictions.
+                const hasLeadingPlus = cleanedTranscript.startsWith("+");
+
+                cleanedTranscript = cleanedTranscript.replace(/\+/g, "");
+
+                cleanedTranscript = cleanedTranscript.slice(0, 15);
+
+                input.value =
+                    (hasLeadingPlus ? "+" : "") + cleanedTranscript;
+
+            } else if (field.id === "fullName" || field.id === "personToVisit") {
+
+                input.value = Array.from(cleanedTranscript)
+                    .filter(character => /[\p{L}\s.'’-]/u.test(character))
+                    .join("");
+
+            } else if (field.id === "address") {
+
+                input.value = Array.from(cleanedTranscript)
+                    .filter(character => /[\p{L}\p{N}\s.,#/'’-]/u.test(character))
+                    .join("");
+
+            } else {
+
+                input.value = cleanedTranscript;
+
+            }
+
+        }
+
+        updateStatus("Recorded: " + input.value);
+
+        currentFieldIndex++;
+
+        retryTimer = setTimeout(
+            askCurrentQuestion,
+            500
+        );
+
+    };
+
+    /* SPEECH ERRORS */
+
+    recognition.onerror = function(event) {
+
+        isListening = false;
+
+        micButton.classList.remove("listening");
+
+        if (event.error === "not-allowed") {
+
+            updateStatus("Microphone permission denied.");
+
+            updateQuestion(
+                "Allow microphone access in your browser settings."
+            );
+
+            speak(
+                "Please allow microphone access in your browser settings."
+            );
+
+            isRunning = false;
+
+            return;
+        }
+
+        if (event.error === "no-speech") {
+
+            updateStatus("No speech detected. Please try again.");
+
+            updateQuestion(
+                "Speak clearly after the assistant asks a question."
+            );
+
+            speak("I did not hear anything. Please try again.");
+
+        } else if (event.error !== "aborted") {
+
+            updateStatus("Voice recognition error. Please try again.");
+
+            updateQuestion(
+                "You can also type your information manually."
+            );
+
+        }
+
+        if (isRunning && event.error !== "aborted") {
+
+            retryTimer = setTimeout(function() {
+                startListening();
+            }, 1500);
+
+        }
+
+    };
+
+    recognition.onend = function() {
+
+        isListening = false;
+
+        micButton.classList.remove("listening");
+
+    };
+
+    /* RESET VOICE ASSISTANT */
+
+    window.resetVoice = function() {
+
+        clearTimeout(retryTimer);
+
+        try {
+            recognition.stop();
+        } catch (error) {}
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
+        isListening = false;
+        isRunning = false;
+        currentFieldIndex = 0;
+
+        micButton.classList.remove("listening");
+
+        updateStatus("Click the microphone to start.");
+
+        updateQuestion(
+            "The system will guide you automatically."
+        );
+
+    };
+
+})();
+
+</script>
+
+</body>
+</html>

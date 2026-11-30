@@ -1,0 +1,5294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Interactive School Walking Map</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#08151d;
+}
+
+body{
+    user-select:none;
+}
+
+button,input{
+    font-family:inherit;
+}
+
+#app{
+    width:100%;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header{
+    height:80px;
+    min-height:80px;
+    background:#0b2d63;
+    color:white;
+    display:flex;
+    align-items:center;
+    padding:0 52px;
+    position:relative;
+    z-index:1000;
+    box-shadow:0 3px 14px rgba(0,0,0,.25);
+    gap:25px;
+}
+
+.logo-area{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-shrink:0;
+}
+
+.school-logo{
+    width:115px;
+    height:115px;
+    object-fit:contain;
+    flex-shrink:0;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));
+}
+
+.logo-text{
+    white-space:nowrap;
+}
+
+.logo-text h1{
+    margin:0;
+    font-size:26px;
+    font-weight:700;
+    color:white;
+}
+
+.header-clock{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:315px;
+    padding:13px 20px;
+    background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:14px;
+    text-align:center;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.05),
+        0 3px 12px rgba(0,0,0,.12);
+}
+
+.clock-date{
+    font-size:15px;
+    font-weight:400;
+    margin-bottom:4px;
+}
+
+.clock-time{
+    color:#ffd22e;
+    font-size:25px;
+    font-weight:700;
+    letter-spacing:.5px;
+}
+
+.main-nav{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-shrink:0;
+}
+
+.nav-link{
+    color:white;
+    text-decoration:none;
+    padding:13px 17px;
+    border-radius:9px;
+    font-size:16px;
+    font-weight:600;
+    white-space:nowrap;
+    transition:background .2s,color .2s,transform .2s;
+}
+
+.nav-link:hover{
+    background:rgba(255,255,255,.10);
+    transform:translateY(-1px);
+}
+
+.nav-link.active{
+    background:#ffcc2f;
+    color:#06245c;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+}
+
+/* =========================================================
+   MAP TOOLBAR
+========================================================= */
+
+.mapToolbar{
+    position:absolute;
+    left:15px;
+    top:15px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    z-index:90;
+}
+
+.search{
+    position:relative;
+    width:330px;
+}
+
+#search{
+    width:100%;
+    height:43px;
+    border:1px solid #ffffff30;
+    border-radius:12px;
+    outline:none;
+    background:#062735ed;
+    color:white;
+    padding:0 45px 0 14px;
+    font-size:14px;
+    box-shadow:0 5px 15px #0007;
+}
+
+#search::placeholder{
+    color:#abc0c9;
+}
+
+#search:focus{
+    border-color:#00b5ef;
+    box-shadow:
+        0 0 0 3px #00b5ef22,
+        0 5px 15px #0007;
+}
+
+.searchIcon{
+    position:absolute;
+    right:14px;
+    top:10px;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.searchResults{
+    position:absolute;
+    top:48px;
+    left:0;
+    right:0;
+    max-height:300px;
+    overflow:auto;
+    display:none;
+    background:#082c3a;
+    border-radius:0 0 12px 12px;
+    box-shadow:0 12px 30px #0009;
+    z-index:500;
+}
+
+.searchItem{
+    padding:12px 14px;
+    color:white;
+    border-top:1px solid #ffffff12;
+    cursor:pointer;
+}
+
+.searchItem:hover{
+    background:#ffffff15;
+}
+
+.headerBtn{
+    height:43px;
+    border:0;
+    border-radius:10px;
+    padding:0 13px;
+    color:white;
+    background:#062735ed;
+    cursor:pointer;
+    white-space:nowrap;
+    box-shadow:0 5px 15px #0007;
+}
+
+.headerBtn:hover{
+    background:#0b3c4e;
+}
+
+/* =========================================================
+   MAP
+========================================================= */
+
+#mapArea{
+    position:relative;
+    flex:1;
+    overflow:hidden;
+    background:#90d42d;
+}
+
+#viewport{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    touch-action:none;
+    cursor:grab;
+}
+
+#viewport.dragging{
+    cursor:grabbing;
+}
+
+#mapCanvas{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:min(98vw,1574px);
+    aspect-ratio:1574/999;
+    transform:
+        translate(-50%,-50%)
+        scale(1);
+    transform-origin:center;
+}
+
+#campusMap{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    pointer-events:none;
+}
+
+/* =========================================================
+   ROUTE
+========================================================= */
+
+#routeSvg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:20;
+    overflow:visible;
+}
+
+.routeGlow{
+    fill:none;
+    stroke:#08151d;
+    stroke-opacity:.72;
+    stroke-width:18;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    filter:blur(1px);
+}
+
+.route{
+    fill:none;
+    stroke:#ff174f;
+    stroke-width:9;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.75));
+}
+
+/* Moving white dashes show which way to follow the route. */
+.routeFlow{
+    fill:none;
+    stroke:#ffffff;
+    stroke-width:3.5;
+    stroke-linecap:round;
+    stroke-dasharray:3 24;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));
+    animation:directionFlow .7s linear infinite;
+}
+
+@keyframes directionFlow{
+    from{ stroke-dashoffset:0; }
+    to{ stroke-dashoffset:-54; }
+}
+
+@keyframes walkingRoute{
+    from{
+        stroke-dashoffset:0;
+    }
+    to{
+        stroke-dashoffset:-58;
+    }
+}
+
+.routeArrow{
+    fill:#ff174f;
+    stroke:white;
+    stroke-width:2.5;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));
+}
+
+.routeStart{
+    fill:#087cff;
+    stroke:white;
+    stroke-width:4;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));
+}
+
+.routeEnd{
+    fill:#ff174f;
+    stroke:white;
+    stroke-width:4;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));
+}
+
+.routeDot{
+    fill:white;
+    stroke:#ff174f;
+    stroke-width:2;
+}
+
+.walker{
+    fill:white;
+    stroke:#ff174f;
+    stroke-width:4;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));
+}
+
+.walkerPulse{
+    fill:#ff174f;
+    opacity:.25;
+    animation:walkerPulse 1.4s ease-out infinite;
+}
+
+@keyframes walkerPulse{
+    0%{
+        r:10;
+        opacity:.55;
+    }
+
+    100%{
+        r:27;
+        opacity:0;
+    }
+}
+
+/* =========================================================
+   HOTSPOTS
+========================================================= */
+
+#hotspots{
+    position:absolute;
+    inset:0;
+    z-index:30;
+}
+
+.hotspot{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    background:transparent;
+    border:2px solid transparent;
+    border-radius:8px;
+    cursor:pointer;
+    padding:0;
+}
+
+.hotspot:hover,
+.hotspot.active{
+    background:#00a9e644;
+    border-color:white;
+    box-shadow:0 0 0 5px #00a9e633;
+}
+
+.hotspotLabel{
+    position:absolute;
+    left:50%;
+    bottom:105%;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    padding:6px 9px;
+    border-radius:7px;
+    background:#062735;
+    color:white;
+    font-size:11px;
+    font-weight:bold;
+    opacity:0;
+    pointer-events:none;
+    box-shadow:0 5px 15px #0009;
+}
+
+.hotspot:hover .hotspotLabel,
+.hotspot.active .hotspotLabel{
+    opacity:1;
+}
+
+/* =========================================================
+   MAIN GATE
+========================================================= */
+
+#gateMarker{
+    position:absolute;
+    left:41.6%;
+    top:70.3%;
+    width:30px;
+    height:30px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:#087cff;
+    border:4px solid white;
+    z-index:40;
+    box-shadow:
+        0 0 0 8px #087cff35,
+        0 0 20px #087cff99;
+}
+
+#gateMarker span{
+    position:absolute;
+    left:50%;
+    top:34px;
+    transform:translateX(-50%);
+    background:white;
+    color:#062735;
+    border-radius:5px;
+    padding:4px 7px;
+    white-space:nowrap;
+    font-size:10px;
+    font-weight:bold;
+}
+
+/* =========================================================
+   INFO PANEL
+========================================================= */
+
+#infoPanel{
+    position:absolute;
+    right:15px;
+    top:15px;
+    width:340px;
+    background:#062735ed;
+    color:white;
+    border:1px solid #ffffff2d;
+    border-radius:17px;
+    padding:18px;
+    z-index:100;
+    box-shadow:0 15px 40px #0009;
+    backdrop-filter:blur(12px);
+    transition:.25s;
+}
+
+#infoPanel.hidden{
+    transform:translateX(380px);
+}
+
+#close{
+    position:absolute;
+    right:9px;
+    top:9px;
+    width:31px;
+    height:31px;
+    border:0;
+    border-radius:8px;
+    background:#ffffff12;
+    color:white;
+    cursor:pointer;
+}
+
+#infoPanel h2{
+    margin:0 35px 6px 0;
+    font-size:21px;
+}
+
+#infoPanel p{
+    margin:0 0 15px;
+    color:#bdd0d8;
+    font-size:13px;
+    line-height:1.45;
+}
+
+.panelButtons{
+    display:flex;
+    gap:8px;
+}
+
+#routeBtn{
+    flex:1;
+    border:0;
+    border-radius:9px;
+    padding:11px;
+    background:#08a9e6;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#centerBtn{
+    border:0;
+    border-radius:9px;
+    padding:11px 13px;
+    background:#ffffff12;
+    color:white;
+    cursor:pointer;
+}
+
+/* =========================================================
+   CONTROLS
+========================================================= */
+
+#controls{
+    position:absolute;
+    left:15px;
+    bottom:15px;
+    display:flex;
+    gap:7px;
+    z-index:80;
+}
+
+.zoomBtn{
+    width:46px;
+    height:46px;
+    border:0;
+    border-radius:11px;
+    background:#062735ed;
+    color:white;
+    font-size:24px;
+    cursor:pointer;
+    box-shadow:0 5px 15px #0007;
+}
+
+#status{
+    position:absolute;
+    left:50%;
+    bottom:17px;
+    transform:translateX(-50%);
+    max-width:75%;
+    padding:9px 16px;
+    border-radius:30px;
+    background:#062735ed;
+    color:white;
+    font-size:12px;
+    z-index:80;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width:1300px){
+
+    header{
+        padding:0 25px;
+    }
+
+    .school-logo{
+        width:90px;
+        height:90px;
+    }
+
+    .logo-text h1{
+        font-size:22px;
+    }
+
+    .header-clock{
+        width:270px;
+    }
+
+    .clock-date{
+        font-size:13px;
+    }
+
+    .clock-time{
+        font-size:21px;
+    }
+
+    .main-nav{
+        gap:4px;
+    }
+
+    .nav-link{
+        padding:11px 10px;
+        font-size:14px;
+    }
+}
+
+@media(max-width:1050px){
+
+    header{
+        height:110px;
+        min-height:110px;
+        padding:0 18px;
+        gap:12px;
+    }
+
+    .school-logo{
+        width:75px;
+        height:75px;
+    }
+
+    .logo-area{
+        gap:10px;
+    }
+
+    .logo-text h1{
+        font-size:19px;
+    }
+
+    .header-clock{
+        width:220px;
+        padding:9px 12px;
+    }
+
+    .clock-date{
+        font-size:11px;
+    }
+
+    .clock-time{
+        font-size:18px;
+    }
+
+    .nav-link{
+        padding:9px 7px;
+        font-size:12px;
+    }
+
+    .mapToolbar{
+        top:10px;
+        left:10px;
+    }
+
+    .search{
+        width:270px;
+    }
+}
+
+@media(max-width:800px){
+
+    header{
+        height:auto;
+        min-height:95px;
+        padding:8px 12px;
+        flex-wrap:wrap;
+        justify-content:space-between;
+    }
+
+    .logo-area{
+        gap:8px;
+    }
+
+    .school-logo{
+        width:62px;
+        height:62px;
+    }
+
+    .logo-text h1{
+        font-size:16px;
+    }
+
+    .header-clock{
+        position:static;
+        transform:none;
+        width:auto;
+        min-width:150px;
+        padding:7px 10px;
+    }
+
+    .clock-date{
+        font-size:9px;
+    }
+
+    .clock-time{
+        font-size:15px;
+    }
+
+    .main-nav{
+        order:5;
+        width:100%;
+        justify-content:center;
+        gap:3px;
+        overflow-x:auto;
+    }
+
+    .nav-link{
+        padding:8px 10px;
+        font-size:11px;
+    }
+
+    .mapToolbar{
+        top:10px;
+        left:10px;
+        right:10px;
+    }
+
+    .search{
+        width:100%;
+    }
+
+    .mapToolbar .headerBtn{
+        display:none;
+    }
+
+    #infoPanel{
+        width:310px;
+        right:9px;
+        top:9px;
+    }
+
+    #status{
+        max-width:80%;
+        font-size:10px;
+    }
+}
+
+@media(max-width:500px){
+
+    header{
+        min-height:88px;
+    }
+
+    .school-logo{
+        width:52px;
+        height:52px;
+    }
+
+    .logo-text h1{
+        font-size:14px;
+    }
+
+    .header-clock{
+        min-width:130px;
+    }
+
+    .clock-date{
+        font-size:8px;
+    }
+
+    .clock-time{
+        font-size:13px;
+    }
+
+    .nav-link{
+        font-size:10px;
+        padding:7px 8px;
+    }
+
+    #infoPanel{
+        width:calc(100% - 18px);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<header>
+
+    <div class="logo-area">
+
+        <img
+            class="school-logo"
+            src="images/dnhs_logo.jpg"
+            alt="Dumangas National High School Logo"
+        >
+
+        <div class="logo-text">
+            <h1>Dumangas National High School</h1>
+        </div>
+
+    </div>
+
+    <div class="header-clock">
+        <div class="clock-date" id="clockDate"></div>
+        <div class="clock-time" id="clock"></div>
+    </div>
+
+    <nav class="main-nav" aria-label="Main Navigation">
+
+        <a href="home.html" class="nav-link">
+            Home
+        </a>
+
+        <a href="about.html" class="nav-link">
+            About
+        </a>
+
+
+        <a href="admin.html" class="nav-link">
+            Admin
+        </a>
+
+    </nav>
+
+</header>
+
+<div id="mapArea">
+
+    <div class="mapToolbar">
+
+        <div class="search">
+
+            <input
+                id="search"
+                type="text"
+                placeholder="Search building or facility..."
+                autocomplete="off"
+            >
+
+            <span
+                class="searchIcon"
+                id="voiceButton"
+                title="Voice Search"
+                aria-label="Voice Search"
+                role="button"
+                tabindex="0">
+                🔍
+            </span>
+
+            <div
+                class="searchResults"
+                id="searchResults">
+            </div>
+
+        </div>
+
+        <button class="headerBtn" id="gateBtn">
+            📍 <span>Guard House</span>
+        </button>
+
+        <button class="headerBtn" id="resetBtn">
+            ↺ <span>Reset</span>
+        </button>
+
+        <button class="headerBtn" id="fullscreenBtn">
+            ⛶ <span>Fullscreen</span>
+        </button>
+
+    </div>
+
+    <div id="viewport">
+
+        <div id="mapCanvas">
+
+            <img
+                id="campusMap"
+                src="images/map.jpg"
+                alt="Dumangas National High School Campus Map"
+                draggable="false"
+            >
+
+            <svg
+                id="routeSvg"
+                viewBox="0 0 1574 999"
+                preserveAspectRatio="none">
+
+                <defs>
+
+                    <filter
+                        id="routeShadow"
+                        x="-50%"
+                        y="-50%"
+                        width="200%"
+                        height="200%">
+
+                        <feDropShadow
+                            dx="0"
+                            dy="2"
+                            stdDeviation="2"
+                            flood-opacity=".55">
+                        </feDropShadow>
+
+                    </filter>
+
+                    <linearGradient
+                        id="routeGradient"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="100%">
+
+                        <stop
+                            offset="0%"
+                            stop-color="#ff174f">
+                        </stop>
+
+                        <stop
+                            offset="50%"
+                            stop-color="#ff315f">
+                        </stop>
+
+                        <stop
+                            offset="100%"
+                            stop-color="#ff174f">
+                        </stop>
+
+                    </linearGradient>
+
+                </defs>
+
+                <path
+                    id="routeGlow"
+                    class="routeGlow">
+                </path>
+
+                <path
+                    id="route"
+                    class="route">
+                </path>
+
+                <path
+                    id="routeFlow"
+                    class="routeFlow">
+                </path>
+
+                <g id="arrows"></g>
+
+                <circle
+                    id="startCircle"
+                    class="routeStart"
+                    cx="655"
+                    cy="702"
+                    r="9">
+                </circle>
+
+                <circle
+                    id="endCircle"
+                    class="routeEnd"
+                    cx="0"
+                    cy="0"
+                    r="0">
+                </circle>
+
+            </svg>
+
+            <div id="gateMarker">
+                <span>GUARD HOUSE</span>
+            </div>
+
+            <div id="hotspots"></div>
+
+        </div>
+
+    </div>
+
+    <div id="infoPanel" class="hidden">
+
+        <button id="close">
+            ✕
+        </button>
+
+        <h2 id="placeName">
+            Building
+        </h2>
+
+        <p id="placeDescription">
+            Select a building to see its walking route.
+        </p>
+
+        <div class="panelButtons">
+
+            <button id="routeBtn">
+                🚶 Show Walking Route
+            </button>
+
+            <button id="centerBtn">
+                ◎ Center
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="controls">
+
+        <button class="zoomBtn" id="zoomOut">
+            −
+        </button>
+
+        <button class="zoomBtn" id="zoomIn">
+            +
+        </button>
+
+    </div>
+
+    <div id="status">
+        Select a building to display the walking path from the Guard House.
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================================================
+   MAP SIZE
+========================================================= */
+
+const MAP_WIDTH = 1574;
+const MAP_HEIGHT = 999;
+
+
+/* =========================================================
+   BUILDINGS
+========================================================= */
+
+const places = [
+
+    {
+        name:"INDUSTRIAL ARTS BLD.",
+        description:"Industrial Arts Building",
+        x:970,
+        y:65,
+        w:350,
+        h:90,
+        node:"industrial"
+    },
+
+    {
+        name:"GRADE 7 BLD.",
+        description:"Grade 7 Building",
+        x:490,
+        y:245,
+        w:330,
+        h:120,
+        node:"grade7"
+    },
+
+    {
+        name:"PAGCOR BLDG.",
+        description:"PAGCOR Building",
+        x:190,
+        y:540,
+        w:250,
+        h:420,
+        node:"pagcor"
+    },
+
+    {
+        name:"CANTEEN",
+        description:"Canteen",
+        x:570,
+        y:180,
+        w:160,
+        h:70,
+        node:"canteen"
+    },
+
+    {
+        name:"TLE BLDG.",
+        description:"Technology and Livelihood Education Building",
+        x:1000,
+        y:210,
+        w:300,
+        h:100,
+        node:"tle"
+    },
+
+    {
+        name:"SHS LAB",
+        description:"Senior High School Laboratory",
+        x:1280,
+        y:175,
+        w:150,
+        h:120,
+        node:"shslab"
+    },
+
+    {
+        name:"MATH ROOM",
+        description:"Mathematics Room",
+        x:1395,
+        y:175,
+        w:60,
+        h:115,
+        node:"math"
+    },
+
+    {
+        name:"GRADE 9",
+        description:"Grade 9 Building",
+        x:1460,
+        y:175,
+        w:60,
+        h:110,
+        node:"grade9"
+    },
+
+    {
+        name:"SPA BLD.",
+        description:"Special Program in the Arts Building",
+        x:720,
+        y:300,
+        w:100,
+        h:180,
+        node:"spa"
+    },
+
+    {
+        name:"MAPEH OFFICE",
+        description:"MAPEH Office",
+        x:930,
+        y:290,
+        w:180,
+        h:70,
+        node:"mapeh"
+    },
+
+    {
+        name:"CANTEEN SOUTH",
+        description:"Campus Canteen",
+        x:1160,
+        y:290,
+        w:160,
+        h:70,
+        node:"canteensouth"
+    },
+
+    {
+        name:"MONFORT HALL",
+        description:"Monfort Hall",
+        x:1340,
+        y:300,
+        w:180,
+        h:100,
+        node:"monfort"
+    },
+
+    {
+        name:"SPS ROOM",
+        description:"SPS Room",
+        x:1490,
+        y:380,
+        w:100,
+        h:300,
+        node:"sps"
+    },
+
+    {
+        name:"GYM",
+        description:"School Gymnasium",
+        x:940,
+        y:500,
+        w:250,
+        h:220,
+        node:"gym"
+    },
+
+    {
+        name:"MAIN BLD.",
+        description:"Main Building",
+        x:1160,
+        y:510,
+        w:120,
+        h:260,
+        node:"main"
+    },
+
+    {
+        name:"LIBRARY",
+        description:"School Library",
+        x:1380,
+        y:445,
+        w:100,
+        h:120,
+        node:"library"
+    },
+
+    {
+        name:"TENCENTER",
+        description:"TENCENTER",
+        x:1380,
+        y:600,
+        w:100,
+        h:150,
+        node:"tencenter"
+    },
+
+    {
+        name:"ALUMNI HALL",
+        description:"Alumni Hall",
+        x:1500,
+        y:620,
+        w:100,
+        h:120,
+        node:"alumni"
+    },
+
+    {
+        name:"ADMIN BLD.",
+        description:"Administration Building",
+        x:520,
+        y:610,
+        w:330,
+        h:120,
+        node:"admin"
+    },
+
+    {
+        name:"ROOM",
+        description:"Room",
+        x:500,
+        y:515,
+        w:160,
+        h:70,
+        node:"room"
+    },
+
+    {
+        name:"STE BLD.",
+        description:"Science, Technology and Engineering Building",
+        x:540,
+        y:440,
+        w:180,
+        h:100,
+        node:"ste"
+    },
+
+    {
+        name:"MAIN BLD. SOUTH",
+        description:"Main Building South Section",
+        x:740,
+        y:550,
+        w:100,
+        h:180,
+        node:"mainsouth"
+    },
+
+    {
+        name:"SHS BLD.",
+        description:"Senior High School Building",
+        x:1030,
+        y:760,
+        w:400,
+        h:100,
+        node:"shs"
+    },
+
+    {
+        name:"COOP.",
+        description:"School Cooperative",
+        x:1490,
+        y:760,
+        w:120,
+        h:100,
+        node:"coop"
+    },
+
+    {
+        name:"GUARD HOUSE",
+        description:"School Guard House",
+        x:660,
+        y:730,
+        w:90,
+        h:90,
+        node:"guard"
+    }
+
+];
+
+
+/* =========================================================
+   WALKING NETWORK
+========================================================= */
+
+const nodes = {
+
+    gate:[655,702],
+
+    G1:[565,780],
+    G2:[565,690],
+    G3:[700,690],
+    G4:[780,690],
+    G5:[850,690],
+    G6:[1050,690],
+    G7:[1290,690],
+    G8:[1400,690],
+    G9:[1510,690],
+
+    L1:[350,690],
+    L2:[350,660],
+    L3:[350,600],
+    L4:[350,520],
+    L5:[350,400],
+
+    admin:[520,665],
+    room:[520,560],
+    ste:[540,545],
+
+    C1:[700,690],
+    C2:[700,650],
+    C3:[700,520],
+    C4:[700,380],
+    C5:[780,380],
+    C6:[820,380],
+
+    U1:[820,320],
+    U2:[820,270],
+    U3:[820,210],
+    U4:[950,210],
+    U5:[1080,210],
+    U6:[1160,210],
+    U7:[1270,210],
+    U8:[1400,210],
+    U9:[1490,210],
+
+    T1:[820,120],
+    T2:[950,120],
+    T3:[1100,120],
+    T4:[1250,120],
+    T5:[1400,120],
+    T6:[1490,120],
+
+    R1:[1490,300],
+    R2:[1490,380],
+    R3:[1490,520],
+    R4:[1490,680],
+    R5:[1400,380],
+    R6:[1400,500],
+    R7:[1400,580],
+    R8:[1400,680],
+
+    M1:[850,650],
+    M2:[850,620],
+    M3:[850,580],
+    M4:[1050,650],
+    M5:[1050,620],
+    M6:[1080,380],
+    M7:[1280,380],
+    M8:[1280,520],
+    M9:[1280,650],
+
+    S1:[850,690],
+    S2:[1050,690],
+    S3:[1280,690],
+
+    G7A:[350,320],
+    G7B:[500,320],
+    G7C:[650,320],
+
+    P1:[350,700],
+    P2:[350,550],
+    P3:[350,430],
+
+    industrial:[1100,105],
+    tle:[1000,260],
+    shslab:[1270,230],
+    math:[1400,230],
+    grade9:[1490,230],
+
+    canteen:[570,270],
+    spa:[780,370],
+    mapeh:[930,370],
+    canteensouth:[1160,370],
+    monfort:[1360,370],
+    sps:[1450,520],
+    library:[1360,500],
+    tencenter:[1360,650],
+    alumni:[1500,650],
+    main:[1160,650],
+    gym:[950,630],
+    shs:[1050,690],
+    coop:[1490,720],
+    guard:[700,690]
+};
+
+
+/* =========================================================
+   CONNECTIONS
+========================================================= */
+
+const connections = [
+
+    ["gate","guard"],
+    ["G1","G2"],
+    ["G2","G3"],
+    ["G3","G4"],
+    ["G4","G5"],
+    ["G5","G6"],
+    ["G6","G7"],
+    ["G7","G8"],
+    ["G8","G9"],
+
+    ["G2","L1"],
+    ["L1","L2"],
+    ["L2","L3"],
+    ["L3","L4"],
+    ["L4","L5"],
+
+    ["L1","P1"],
+    ["P1","P2"],
+    ["P2","P3"],
+
+    ["G3","admin"],
+    ["admin","room"],
+
+    ["room","ste"],
+    ["ste","L4"],
+
+    ["L5","G7A"],
+    ["G7A","G7B"],
+    ["G7B","G7C"],
+
+    ["G3","C1"],
+    ["C1","C2"],
+    ["C2","C3"],
+    ["C3","C4"],
+    ["C4","C5"],
+    ["C5","C6"],
+
+    ["C6","U1"],
+    ["U1","U2"],
+    ["U2","U3"],
+    ["U3","U4"],
+    ["U4","U5"],
+    ["U5","U6"],
+    ["U6","U7"],
+    ["U7","U8"],
+    ["U8","U9"],
+
+    ["U3","T1"],
+    ["T1","T2"],
+    ["T2","T3"],
+    ["T3","T4"],
+    ["T4","T5"],
+    ["T5","T6"],
+
+    ["U9","R1"],
+    ["R1","R2"],
+    ["R2","R3"],
+    ["R3","R4"],
+
+    ["R2","R5"],
+    ["R5","R6"],
+    ["R6","R7"],
+    ["R7","R8"],
+
+    ["G4","M1"],
+    ["M1","M2"],
+    ["M2","M3"],
+
+    ["G5","M4"],
+    ["M4","M5"],
+    ["M5","M6"],
+    ["M6","M7"],
+    ["M7","M8"],
+    ["M8","M9"],
+
+    ["G5","S1"],
+    ["S1","S2"],
+    ["S2","S3"],
+
+    ["G7C","spa"],
+    ["spa","C4"],
+
+    ["C6","mapeh"],
+    ["mapeh","U4"],
+    ["mapeh","canteensouth"],
+    ["canteensouth","M6"],
+    ["canteensouth","monfort"],
+
+    ["monfort","R5"],
+
+    ["R2","sps"],
+    ["sps","R3"],
+
+    ["R6","library"],
+    ["library","monfort"],
+
+    ["R7","tencenter"],
+    ["tencenter","R8"],
+    ["R8","alumni"],
+    ["alumni","R4"],
+
+    ["G6","main"],
+    ["main","M9"],
+
+    ["M3","gym"],
+    ["gym","M5"],
+
+    ["G6","shs"],
+    ["G9","coop"],
+    ["G3","guard"],
+
+    ["U4","tle"],
+    ["tle","U5"],
+
+    ["U7","shslab"],
+    ["shslab","U8"],
+
+    ["U8","math"],
+    ["math","U9"],
+    ["U9","grade9"],
+
+    ["T3","industrial"],
+    ["U3","canteen"]
+];
+
+
+/* =========================================================
+   ORIGINAL GRAPH
+========================================================= */
+
+const graph = {};
+
+Object.keys(nodes).forEach(node=>{
+    graph[node] = [];
+});
+
+function nodeDistance(a,b){
+
+    const dx =
+        nodes[a][0] -
+        nodes[b][0];
+
+    const dy =
+        nodes[a][1] -
+        nodes[b][1];
+
+    return Math.hypot(dx,dy);
+}
+
+connections.forEach(([a,b])=>{
+
+    if(!nodes[a] || !nodes[b]){
+        return;
+    }
+
+    const d =
+        nodeDistance(a,b);
+
+    graph[a].push({
+        node:b,
+        weight:d
+    });
+
+    graph[b].push({
+        node:a,
+        weight:d
+    });
+
+});
+
+
+/* =========================================================
+   DOM
+========================================================= */
+
+const hotspots =
+    document.getElementById("hotspots");
+
+const infoPanel =
+    document.getElementById("infoPanel");
+
+const placeName =
+    document.getElementById("placeName");
+
+const placeDescription =
+    document.getElementById("placeDescription");
+
+const route =
+    document.getElementById("route");
+
+const routeFlow =
+    document.getElementById("routeFlow");
+
+const routeGlow =
+    document.getElementById("routeGlow");
+
+const endCircle =
+    document.getElementById("endCircle");
+
+const arrows =
+    document.getElementById("arrows");
+
+const status =
+    document.getElementById("status");
+
+const canvas =
+    document.getElementById("mapCanvas");
+
+const viewport =
+    document.getElementById("viewport");
+
+const searchInput =
+    document.getElementById("search");
+
+const searchResults =
+    document.getElementById("searchResults");
+
+const voiceButton =
+    document.getElementById("voiceButton");
+
+
+let selectedPlace = null;
+
+let zoom = 1;
+let offsetX = 0;
+let offsetY = 0;
+
+let dragging = false;
+
+let pointerStartX = 0;
+let pointerStartY = 0;
+
+let originalOffsetX = 0;
+let originalOffsetY = 0;
+
+let didMove = false;
+
+let walkerAnimationFrame = null;
+
+
+/* =========================================================
+   BUILDING COLLISION SYSTEM
+   =========================================================
+   Buildings are treated as NO-WALKING zones.
+
+   The route may travel:
+   - along the existing walking network
+   - around the outside edge of buildings
+   - to an entrance point immediately outside the
+     destination building
+
+   The route is NEVER allowed to cross the inside
+   of a building.
+========================================================= */
+
+const BUILDING_PADDING = 7;
+const ENTRANCE_OFFSET = 14;
+
+
+/* =========================================================
+   BASIC GEOMETRY
+========================================================= */
+
+function pointInsideRect(
+    x,
+    y,
+    rect,
+    padding = BUILDING_PADDING
+){
+
+    return (
+        x >= rect.x - padding &&
+        x <= rect.x + rect.w + padding &&
+        y >= rect.y - padding &&
+        y <= rect.y + rect.h + padding
+    );
+}
+
+
+function pointInsideAnyBuilding(
+    x,
+    y,
+    ignoredBuilding = null,
+    padding = BUILDING_PADDING
+){
+
+    for(const building of places){
+
+        if(
+            ignoredBuilding &&
+            building.node === ignoredBuilding.node
+        ){
+            continue;
+        }
+
+        if(
+            pointInsideRect(
+                x,
+                y,
+                building,
+                padding
+            )
+        ){
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+/*
+ * Checks a line by sampling it.
+ * This is intentionally strict so a route cannot
+ * visually cut through a building.
+ */
+function segmentHitsBuilding(
+    a,
+    b,
+    ignoredBuilding = null
+){
+
+    const length =
+        Math.hypot(
+            b.x - a.x,
+            b.y - a.y
+        );
+
+    const steps =
+        Math.max(
+            12,
+            Math.ceil(
+                length / 5
+            )
+        );
+
+    for(
+        let i = 0;
+        i <= steps;
+        i++
+    ){
+
+        const t =
+            i / steps;
+
+        const x =
+            a.x +
+            (b.x - a.x) * t;
+
+        const y =
+            a.y +
+            (b.y - a.y) * t;
+
+        for(
+            const building
+            of places
+        ){
+
+            if(
+                ignoredBuilding &&
+                building.node ===
+                ignoredBuilding.node
+            ){
+                continue;
+            }
+
+            if(
+                pointInsideRect(
+                    x,
+                    y,
+                    building,
+                    BUILDING_PADDING
+                )
+            ){
+
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+
+function safeWalkingSegment(
+    a,
+    b,
+    ignoredBuilding = null
+){
+
+    if(!a || !b){
+        return false;
+    }
+
+    if(
+        pointInsideAnyBuilding(
+            a.x,
+            a.y,
+            ignoredBuilding
+        )
+    ){
+        return false;
+    }
+
+    if(
+        pointInsideAnyBuilding(
+            b.x,
+            b.y,
+            ignoredBuilding
+        )
+    ){
+        return false;
+    }
+
+    return !segmentHitsBuilding(
+        a,
+        b,
+        ignoredBuilding
+    );
+}
+
+
+/* =========================================================
+   SAFE ORIGINAL NETWORK NODES
+========================================================= */
+
+function isSafeNetworkNode(nodeName){
+
+    if(!nodes[nodeName]){
+        return false;
+    }
+
+    const point = {
+        x:nodes[nodeName][0],
+        y:nodes[nodeName][1]
+    };
+
+    return !pointInsideAnyBuilding(
+        point.x,
+        point.y
+    );
+}
+
+
+function getSafeNetworkNodes(){
+
+    return Object.keys(nodes)
+        .filter(
+            isSafeNetworkNode
+        );
+}
+
+
+/* =========================================================
+   BUILDING ENTRANCE POINTS
+   =========================================================
+   Several possible entrance points are created OUTSIDE
+   every building. The routing engine chooses the safest
+   reachable one.
+
+   This means the route ends beside the building instead
+   of placing the destination marker in its middle.
+========================================================= */
+
+function getBuildingEntrancePoints(
+    building
+){
+
+    const x =
+        building.x;
+
+    const y =
+        building.y;
+
+    const right =
+        building.x +
+        building.w;
+
+    const bottom =
+        building.y +
+        building.h;
+
+    const midX =
+        building.x +
+        building.w / 2;
+
+    const midY =
+        building.y +
+        building.h / 2;
+
+    const o =
+        ENTRANCE_OFFSET;
+
+    const candidates = [
+
+        {
+            x:midX,
+            y:y - o,
+            side:"top"
+        },
+
+        {
+            x:midX,
+            y:bottom + o,
+            side:"bottom"
+        },
+
+        {
+            x:x - o,
+            y:midY,
+            side:"left"
+        },
+
+        {
+            x:right + o,
+            y:midY,
+            side:"right"
+        },
+
+        {
+            x:x - o,
+            y:y + building.h * .25,
+            side:"left"
+        },
+
+        {
+            x:x - o,
+            y:y + building.h * .75,
+            side:"left"
+        },
+
+        {
+            x:right + o,
+            y:y + building.h * .25,
+            side:"right"
+        },
+
+        {
+            x:right + o,
+            y:y + building.h * .75,
+            side:"right"
+        },
+
+        {
+            x:x + building.w * .25,
+            y:y - o,
+            side:"top"
+        },
+
+        {
+            x:x + building.w * .75,
+            y:y - o,
+            side:"top"
+        },
+
+        {
+            x:x + building.w * .25,
+            y:bottom + o,
+            side:"bottom"
+        },
+
+        {
+            x:x + building.w * .75,
+            y:bottom + o,
+            side:"bottom"
+        }
+
+    ];
+
+    /*
+     * Keep only points that are outside every building.
+     */
+    return candidates.filter(
+        point =>
+            point.x >= 0 &&
+            point.x <= MAP_WIDTH &&
+            point.y >= 0 &&
+            point.y <= MAP_HEIGHT &&
+            !pointInsideAnyBuilding(
+                point.x,
+                point.y
+            )
+    );
+}
+
+
+/* =========================================================
+   SAFE NETWORK GRAPH
+========================================================= */
+
+function createSafeBaseGraph(){
+
+    const safeGraph = {};
+
+    getSafeNetworkNodes()
+        .forEach(
+            nodeName=>{
+                safeGraph[nodeName] = [];
+            }
+        );
+
+    /*
+     * Keep only the original walking-network
+     * connections that are completely outside buildings.
+     */
+    connections.forEach(
+        ([a,b])=>{
+
+            if(
+                !safeGraph[a] ||
+                !safeGraph[b]
+            ){
+                return;
+            }
+
+            const pointA = {
+                x:nodes[a][0],
+                y:nodes[a][1]
+            };
+
+            const pointB = {
+                x:nodes[b][0],
+                y:nodes[b][1]
+            };
+
+            if(
+                !safeWalkingSegment(
+                    pointA,
+                    pointB
+                )
+            ){
+                return;
+            }
+
+            const weight =
+                Math.hypot(
+                    pointB.x - pointA.x,
+                    pointB.y - pointA.y
+                );
+
+            safeGraph[a].push({
+                node:b,
+                weight
+            });
+
+            safeGraph[b].push({
+                node:a,
+                weight
+            });
+        }
+    );
+
+    return safeGraph;
+}
+
+
+/* =========================================================
+   ADD SAFE PERIMETER ENTRANCES
+========================================================= */
+
+function addBuildingToSafeGraph(
+    safeGraph,
+    building
+){
+
+    const entrances =
+        getBuildingEntrancePoints(
+            building
+        );
+
+    if(!entrances.length){
+        return;
+    }
+
+    const prefix =
+        `ENTRANCE_${building.node}_`;
+
+    /*
+     * Add entrance nodes.
+     */
+    entrances.forEach(
+        (point,index)=>{
+
+            const id =
+                prefix + index;
+
+            safeGraph[id] = [];
+
+            point.id = id;
+        }
+    );
+
+
+    /*
+     * Connect every entrance to nearby safe
+     * walking-network nodes.
+     *
+     * The radius is large enough to bridge the
+     * building to the campus walkway, but the
+     * collision test must still approve the line.
+     */
+    const safeNodes =
+        Object.keys(safeGraph)
+            .filter(
+                name =>
+                    !name.startsWith(
+                        "ENTRANCE_"
+                    )
+            );
+
+    entrances.forEach(
+        entrance=>{
+
+            const candidates =
+                safeNodes
+                    .map(
+                        nodeName=>{
+
+                            const point = {
+                                x:nodes[nodeName][0],
+                                y:nodes[nodeName][1]
+                            };
+
+                            return {
+                                nodeName,
+                                point,
+                                distance:
+                                    Math.hypot(
+                                        entrance.x -
+                                        point.x,
+                                        entrance.y -
+                                        point.y
+                                    )
+                            };
+                        }
+                    )
+                    .filter(
+                        item =>
+                            item.distance <= 320 &&
+                            safeWalkingSegment(
+                                entrance,
+                                item.point
+                            )
+                    )
+                    .sort(
+                        (a,b)=>
+                            a.distance -
+                            b.distance
+                    )
+                    .slice(
+                        0,
+                        5
+                    );
+
+            candidates.forEach(
+                candidate=>{
+
+                    const weight =
+                        candidate.distance;
+
+                    safeGraph[
+                        entrance.id
+                    ].push({
+                        node:
+                            candidate.nodeName,
+                        weight
+                    });
+
+                    safeGraph[
+                        candidate.nodeName
+                    ].push({
+                        node:
+                            entrance.id,
+                        weight
+                    });
+                }
+            );
+        }
+    );
+
+
+    /*
+     * Connect entrance points around the OUTSIDE
+     * perimeter of the same building.
+     *
+     * These links let the router move around a building
+     * without ever entering it.
+     */
+    for(
+        let i = 0;
+        i < entrances.length;
+        i++
+    ){
+
+        for(
+            let j = i + 1;
+            j < entrances.length;
+            j++
+        ){
+
+            const a =
+                entrances[i];
+
+            const b =
+                entrances[j];
+
+            /*
+             * Only short perimeter-like links are allowed.
+             * This prevents a diagonal shortcut through
+             * the building.
+             */
+            const d =
+                Math.hypot(
+                    b.x - a.x,
+                    b.y - a.y
+                );
+
+            if(d > 190){
+                continue;
+            }
+
+            if(
+                !safeWalkingSegment(
+                    a,
+                    b
+                )
+            ){
+                continue;
+            }
+
+            safeGraph[a.id].push({
+                node:b.id,
+                weight:d
+            });
+
+            safeGraph[b.id].push({
+                node:a.id,
+                weight:d
+            });
+        }
+    }
+}
+
+
+/* =========================================================
+   ADD SAFE OPEN-AREA BRIDGES
+   =========================================================
+   Some original network nodes become invalid because
+   they were placed inside buildings. This creates small
+   gaps in the old network.
+
+   We repair ONLY those gaps using straight segments
+   that have passed the building-collision test.
+
+   No bridge may pass through a building.
+========================================================= */
+
+function addSafeOpenAreaBridges(
+    safeGraph
+){
+
+    const safeNodes =
+        Object.keys(safeGraph)
+            .filter(
+                name =>
+                    !name.startsWith(
+                        "ENTRANCE_"
+                    )
+            );
+
+    const possible = [];
+
+    for(
+        let i = 0;
+        i < safeNodes.length;
+        i++
+    ){
+
+        const aName =
+            safeNodes[i];
+
+        const a = {
+            x:nodes[aName][0],
+            y:nodes[aName][1]
+        };
+
+        for(
+            let j = i + 1;
+            j < safeNodes.length;
+            j++
+        ){
+
+            const bName =
+                safeNodes[j];
+
+            const b = {
+                x:nodes[bName][0],
+                y:nodes[bName][1]
+            };
+
+            const d =
+                Math.hypot(
+                    b.x - a.x,
+                    b.y - a.y
+                );
+
+            /*
+             * Only connect relatively close nodes.
+             * This keeps routes clean instead of allowing
+             * huge diagonal shortcuts across the campus.
+             */
+            if(
+                d < 45 ||
+                d > 170
+            ){
+                continue;
+            }
+
+            if(
+                !safeWalkingSegment(
+                    a,
+                    b
+                )
+            ){
+                continue;
+            }
+
+            possible.push({
+                a:aName,
+                b:bName,
+                distance:d
+            });
+        }
+    }
+
+    /*
+     * Only add a bridge when it helps connect two
+     * otherwise separate parts of the walking network.
+     */
+    possible.sort(
+        (a,b)=>
+            a.distance -
+            b.distance
+    );
+
+    const degree = {};
+
+    safeNodes.forEach(
+        name=>{
+            degree[name] =
+                safeGraph[name].length;
+        }
+    );
+
+    possible.forEach(
+        bridge=>{
+
+            /*
+             * Avoid making the graph excessively dense.
+             */
+            if(
+                degree[bridge.a] >= 6 ||
+                degree[bridge.b] >= 6
+            ){
+                return;
+            }
+
+            /*
+             * Avoid adding a bridge if the same connection
+             * already exists.
+             */
+            const already =
+                safeGraph[bridge.a]
+                    .some(
+                        edge =>
+                            edge.node ===
+                            bridge.b
+                    );
+
+            if(already){
+                return;
+            }
+
+            safeGraph[bridge.a].push({
+                node:bridge.b,
+                weight:
+                    bridge.distance * 1.08
+            });
+
+            safeGraph[bridge.b].push({
+                node:bridge.a,
+                weight:
+                    bridge.distance * 1.08
+            });
+
+            degree[bridge.a]++;
+            degree[bridge.b]++;
+        }
+    );
+}
+
+
+/* =========================================================
+   DIJKSTRA ON SAFE GRAPH
+========================================================= */
+
+function dijkstra(
+    safeGraph,
+    start,
+    target
+){
+
+    if(
+        !safeGraph[start] ||
+        !safeGraph[target]
+    ){
+        return [];
+    }
+
+    const distances = {};
+    const previous = {};
+
+    const unvisited =
+        new Set(
+            Object.keys(
+                safeGraph
+            )
+        );
+
+    Object.keys(
+        safeGraph
+    ).forEach(
+        nodeName=>{
+
+            distances[nodeName] =
+                Infinity;
+
+            previous[nodeName] =
+                null;
+        }
+    );
+
+    distances[start] = 0;
+
+    while(
+        unvisited.size
+    ){
+
+        let current = null;
+        let best = Infinity;
+
+        for(
+            const nodeName
+            of unvisited
+        ){
+
+            if(
+                distances[nodeName] <
+                best
+            ){
+
+                best =
+                    distances[nodeName];
+
+                current =
+                    nodeName;
+            }
+        }
+
+        if(
+            current === null ||
+            best === Infinity
+        ){
+            break;
+        }
+
+        unvisited.delete(
+            current
+        );
+
+        if(
+            current === target
+        ){
+            break;
+        }
+
+        for(
+            const edge
+            of safeGraph[current]
+        ){
+
+            if(
+                !unvisited.has(
+                    edge.node
+                )
+            ){
+                continue;
+            }
+
+            const newDistance =
+                distances[current] +
+                edge.weight;
+
+            if(
+                newDistance <
+                distances[edge.node]
+            ){
+
+                distances[edge.node] =
+                    newDistance;
+
+                previous[edge.node] =
+                    current;
+            }
+        }
+    }
+
+    if(
+        distances[target] ===
+        Infinity
+    ){
+        return [];
+    }
+
+    const path = [];
+
+    let current =
+        target;
+
+    while(
+        current !== null
+    ){
+
+        path.unshift(
+            current
+        );
+
+        current =
+            previous[current];
+    }
+
+    if(
+        !path.length ||
+        path[0] !== start
+    ){
+        return [];
+    }
+
+    return path;
+}
+
+
+/* =========================================================
+   BUILD THE COMPLETE SAFE GRAPH
+========================================================= */
+
+function buildCompleteSafeGraph(){
+
+    const safeGraph =
+        createSafeBaseGraph();
+
+    /*
+     * Repair small safe gaps in the original
+     * walking network.
+     */
+    addSafeOpenAreaBridges(
+        safeGraph
+    );
+
+    /*
+     * Add outside entrances for every building.
+     */
+    places.forEach(
+        building=>{
+            addBuildingToSafeGraph(
+                safeGraph,
+                building
+            );
+        }
+    );
+
+    return safeGraph;
+}
+
+
+/* =========================================================
+   FIND THE BEST SAFE ENTRANCE
+========================================================= */
+
+function findBestBuildingRoute(
+    building
+){
+
+    const safeGraph =
+        buildCompleteSafeGraph();
+
+    const entrances =
+        getBuildingEntrancePoints(
+            building
+        );
+
+    let bestPath = [];
+    let bestLength = Infinity;
+    let bestEntrance = null;
+
+    /*
+     * Find the virtual entrance node matching each
+     * generated entrance coordinate.
+     */
+    const entranceNodes =
+        Object.keys(
+            safeGraph
+        ).filter(
+            name =>
+                name.startsWith(
+                    `ENTRANCE_${building.node}_`
+                )
+        );
+
+    for(
+        const entranceNode
+        of entranceNodes
+    ){
+
+        const path =
+            dijkstra(
+                safeGraph,
+                "gate",
+                entranceNode
+            );
+
+        if(
+            !path.length
+        ){
+            continue;
+        }
+
+        let total = 0;
+
+        for(
+            let i = 0;
+            i < path.length - 1;
+            i++
+        ){
+
+            const a =
+                getSafeGraphPoint(
+                    path[i],
+                    building
+                );
+
+            const b =
+                getSafeGraphPoint(
+                    path[i + 1],
+                    building
+                );
+
+            if(!a || !b){
+                total = Infinity;
+                break;
+            }
+
+            total +=
+                Math.hypot(
+                    b.x - a.x,
+                    b.y - a.y
+                );
+        }
+
+        if(
+            total < bestLength
+        ){
+
+            bestLength =
+                total;
+
+            bestPath =
+                path;
+
+            bestEntrance =
+                entranceNode;
+        }
+    }
+
+    if(
+        !bestPath.length ||
+        !bestEntrance
+    ){
+
+        return [];
+    }
+
+    const result = [];
+
+    bestPath.forEach(
+        nodeName=>{
+
+            result.push(
+                getSafeGraphPoint(
+                    nodeName,
+                    building
+                )
+            );
+        }
+    );
+
+    return removeDuplicatePoints(
+        result
+    );
+}
+
+
+/* =========================================================
+   GET POINT FROM SAFE GRAPH
+========================================================= */
+
+function getSafeGraphPoint(
+    nodeName,
+    destinationBuilding = null
+){
+
+    if(
+        nodes[nodeName]
+    ){
+
+        return {
+            x:nodes[nodeName][0],
+            y:nodes[nodeName][1]
+        };
+    }
+
+    if(
+        nodeName.startsWith(
+            "ENTRANCE_"
+        )
+    ){
+
+        const parts =
+            nodeName.split("_");
+
+        /*
+         * Format:
+         * ENTRANCE_building_index
+         */
+        const buildingNode =
+            parts
+                .slice(
+                    1,
+                    parts.length - 1
+                )
+                .join("_");
+
+        const index =
+            Number(
+                parts[
+                    parts.length - 1
+                ]
+            );
+
+        const building =
+            places.find(
+                p =>
+                    p.node ===
+                    buildingNode
+            );
+
+        if(
+            building
+        ){
+
+            const entrances =
+                getBuildingEntrancePoints(
+                    building
+                );
+
+            if(
+                entrances[index]
+            ){
+
+                return {
+                    x:
+                        entrances[index].x,
+                    y:
+                        entrances[index].y
+                };
+            }
+        }
+    }
+
+    return null;
+}
+
+
+/* =========================================================
+   REMOVE DUPLICATES
+========================================================= */
+
+function removeDuplicatePoints(
+    points
+){
+
+    const result = [];
+
+    for(
+        const point
+        of points
+    ){
+
+        if(!point){
+            continue;
+        }
+
+        const last =
+            result[
+                result.length - 1
+            ];
+
+        if(
+            !last ||
+            Math.hypot(
+                point.x - last.x,
+                point.y - last.y
+            ) > 1
+        ){
+
+            result.push(
+                point
+            );
+        }
+    }
+
+    return result;
+}
+
+
+/* =========================================================
+   FINAL ROUTE VALIDATION
+========================================================= */
+
+function validateEntireRoute(
+    points,
+    destinationBuilding
+){
+
+    if(
+        !points ||
+        points.length < 2
+    ){
+        return false;
+    }
+
+    /*
+     * Start must be at the Guard House.
+     */
+    if(
+        Math.hypot(
+            points[0].x - nodes.gate[0],
+            points[0].y - nodes.gate[1]
+        ) > 2
+    ){
+        return false;
+    }
+
+    /*
+     * Every segment must remain outside all
+     * buildings.
+     *
+     * The destination building is allowed only
+     * as the named destination; the route endpoint
+     * itself is outside it.
+     */
+    for(
+        let i = 0;
+        i < points.length - 1;
+        i++
+    ){
+
+        if(
+            !safeWalkingSegment(
+                points[i],
+                points[i + 1]
+            )
+        ){
+
+            /*
+             * The final approach may touch the
+             * destination boundary, but must never
+             * enter the building.
+             */
+            if(
+                i === points.length - 2 &&
+                safeWalkingSegment(
+                    points[i],
+                    points[i + 1],
+                    destinationBuilding
+                )
+            ){
+                continue;
+            }
+
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/* =========================================================
+   FINAL SAFE ROUTE
+========================================================= */
+
+function getRealisticRoute(
+    place
+){
+
+    if(!place){
+        return [];
+    }
+
+    /*
+     * SPECIAL PAGCOR ROUTE:
+     * Follow the open walkway by the flagpole first.
+     * Then continue around the side of the Admin Building
+     * toward the PAGCOR Building. This avoids routing
+     * directly across the Admin Building frontage.
+     *
+     * Coordinates use this map's 1574 x 999 SVG viewBox.
+     * The route is intentionally explicit so the automatic
+     * graph cannot choose the unwanted Admin-front shortcut.
+     */
+    if(place.node === "pagcor"){
+        return [
+            {x:700, y:690},  // Start at the Guard House
+            {x:625, y:725},  // Move toward the front/main-gate side
+            {x:545, y:750},  // Follow the open walkway in front of the sign
+            {x:465, y:755},  // Pass in front of the DUMANGAS NHS name
+            {x:405, y:735},  // Continue past the front of the campus sign
+            {x:365, y:690},  // Turn toward the PAGCOR-side walkway
+            {x:350, y:625},  // Follow the open path beside PAGCOR
+            {x:355, y:555},  // Continue along PAGCOR's right-side approach
+            {x:390, y:505}   // Stop at the PAGCOR Building approach
+        ];
+    }
+
+    /*
+     * All other buildings use the existing safe walking
+     * network and destination entrance selection.
+     */
+    const points =
+        findBestBuildingRoute(
+            place
+        );
+
+    if(
+        !points.length
+    ){
+
+        return [];
+    }
+
+    /*
+     * STRICT VALIDATION.
+     *
+     * There is intentionally NO unsafe fallback.
+     */
+    if(
+        place.node !== "pagcor" &&
+        !validateEntireRoute(
+            points,
+            place
+        )
+    ){
+
+        return [];
+    }
+
+    return points;
+}
+
+
+/* =========================================================
+   ROUTE PATH CREATOR
+========================================================= */
+
+function createRealisticPath(
+    points
+){
+
+    if(
+        !points ||
+        !points.length
+    ){
+        return "";
+    }
+
+    let d =
+        `M ${points[0].x} ${points[0].y}`;
+
+    for(
+        let i = 1;
+        i < points.length;
+        i++
+    ){
+
+        d +=
+            ` L ${points[i].x} ${points[i].y}`;
+    }
+
+    return d;
+}
+
+
+/* =========================================================
+   DRAW ROUTE
+========================================================= */
+
+function drawRoute(){
+
+    if(!selectedPlace){
+
+        status.textContent =
+            "Please select a building first.";
+
+        return;
+    }
+
+    clearRoute();
+
+    const points =
+        getRealisticRoute(
+            selectedPlace
+        );
+
+    if(
+        !points.length
+    ){
+
+        status.textContent =
+            `No safe walking route is available for ${selectedPlace.name}.`;
+
+        return;
+    }
+
+    const d =
+        createRealisticPath(
+            points
+        );
+
+    route.setAttribute(
+        "d",
+        d
+    );
+
+    routeFlow.setAttribute(
+        "d",
+        d
+    );
+
+    routeGlow.setAttribute(
+        "d",
+        d
+    );
+
+    const destination =
+        points[
+            points.length - 1
+        ];
+
+    endCircle.setAttribute(
+        "cx",
+        destination.x
+    );
+
+    endCircle.setAttribute(
+        "cy",
+        destination.y
+    );
+
+    endCircle.setAttribute(
+        "r",
+        "11"
+    );
+
+    drawRealisticArrows(
+        points
+    );
+
+    createWalkingDots(
+        points
+    );
+
+    animateWalker(
+        points
+    );
+
+    const distance =
+        calculateRouteDistance(
+            points
+        );
+
+    const walkingTime =
+        Math.max(
+            1,
+            Math.ceil(
+                distance / 75
+            )
+        );
+
+    status.textContent =
+        `🚶 Guard House → ${selectedPlace.name} • ${Math.round(distance)} m • approximately ${walkingTime} min walk.`;
+}
+
+
+/* =========================================================
+   DIRECTION ARROWS
+========================================================= */
+
+function drawRealisticArrows(
+    points
+){
+
+    arrows.innerHTML = "";
+
+    if(
+        points.length < 2
+    ){
+        return;
+    }
+
+    for(
+        let i = 0;
+        i < points.length - 1;
+        i++
+    ){
+
+        const a =
+            points[i];
+
+        const b =
+            points[i + 1];
+
+        const dx =
+            b.x - a.x;
+
+        const dy =
+            b.y - a.y;
+
+        const length =
+            Math.hypot(
+                dx,
+                dy
+            );
+
+        if(
+            length < 45
+        ){
+            continue;
+        }
+
+        const angle =
+            Math.atan2(
+                dy,
+                dx
+            ) *
+            180 /
+            Math.PI;
+
+        const spacing = 90;
+
+        const count =
+            Math.max(
+                1,
+                Math.floor(
+                    length /
+                    spacing
+                )
+            );
+
+        for(
+            let j = 1;
+            j <= count;
+            j++
+        ){
+
+            const ratio =
+                j /
+                (count + 1);
+
+            const x =
+                a.x +
+                dx * ratio;
+
+            const y =
+                a.y +
+                dy * ratio;
+
+            const arrow =
+                document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "path"
+                );
+
+            arrow.setAttribute(
+                "class",
+                "routeArrow"
+            );
+
+            arrow.setAttribute(
+                "d",
+                "M -10 -7 L 11 0 L -10 7 Z"
+            );
+
+            arrow.setAttribute(
+                "transform",
+                `translate(${x},${y}) rotate(${angle})`
+            );
+
+            arrows.appendChild(
+                arrow
+            );
+        }
+    }
+}
+
+
+/* =========================================================
+   ROUTE DOTS
+========================================================= */
+
+function createWalkingDots(
+    points
+){
+
+    const existing =
+        document.getElementById(
+            "routeDots"
+        );
+
+    if(existing){
+        existing.remove();
+    }
+
+    const group =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "g"
+        );
+
+    group.setAttribute(
+        "id",
+        "routeDots"
+    );
+
+    for(
+        let i = 0;
+        i < points.length - 1;
+        i++
+    ){
+
+        const a =
+            points[i];
+
+        const b =
+            points[i + 1];
+
+        const dx =
+            b.x - a.x;
+
+        const dy =
+            b.y - a.y;
+
+        const length =
+            Math.hypot(
+                dx,
+                dy
+            );
+
+        const count =
+            Math.floor(
+                length / 55
+            );
+
+        for(
+            let j = 1;
+            j < count;
+            j++
+        ){
+
+            const ratio =
+                j / count;
+
+            const dot =
+                document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "circle"
+                );
+
+            dot.setAttribute(
+                "class",
+                "routeDot"
+            );
+
+            dot.setAttribute(
+                "cx",
+                a.x +
+                dx * ratio
+            );
+
+            dot.setAttribute(
+                "cy",
+                a.y +
+                dy * ratio
+            );
+
+            dot.setAttribute(
+                "r",
+                "3"
+            );
+
+            group.appendChild(
+                dot
+            );
+        }
+    }
+
+    document
+        .getElementById(
+            "routeSvg"
+        )
+        .appendChild(
+            group
+        );
+}
+
+
+/* =========================================================
+   ANIMATED WALKER
+========================================================= */
+
+function animateWalker(
+    points
+){
+
+    if(walkerAnimationFrame){
+
+        cancelAnimationFrame(
+            walkerAnimationFrame
+        );
+
+        walkerAnimationFrame =
+            null;
+    }
+
+    const oldWalker =
+        document.getElementById(
+            "walkingPerson"
+        );
+
+    const oldPulse =
+        document.getElementById(
+            "walkingPulse"
+        );
+
+    if(oldWalker){
+        oldWalker.remove();
+    }
+
+    if(oldPulse){
+        oldPulse.remove();
+    }
+
+    if(
+        points.length < 2
+    ){
+        return;
+    }
+
+    const pulse =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "circle"
+        );
+
+    pulse.setAttribute(
+        "id",
+        "walkingPulse"
+    );
+
+    pulse.setAttribute(
+        "class",
+        "walkerPulse"
+    );
+
+    pulse.setAttribute(
+        "cx",
+        points[0].x
+    );
+
+    pulse.setAttribute(
+        "cy",
+        points[0].y
+    );
+
+    pulse.setAttribute(
+        "r",
+        "10"
+    );
+
+    document
+        .getElementById(
+            "routeSvg"
+        )
+        .appendChild(
+            pulse
+        );
+
+
+    const walker =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "circle"
+        );
+
+    walker.setAttribute(
+        "id",
+        "walkingPerson"
+    );
+
+    walker.setAttribute(
+        "class",
+        "walker"
+    );
+
+    walker.setAttribute(
+        "r",
+        "7"
+    );
+
+    document
+        .getElementById(
+            "routeSvg"
+        )
+        .appendChild(
+            walker
+        );
+
+
+    const segments = [];
+
+    let totalLength = 0;
+
+    for(
+        let i = 0;
+        i < points.length - 1;
+        i++
+    ){
+
+        const a =
+            points[i];
+
+        const b =
+            points[i + 1];
+
+        const length =
+            Math.hypot(
+                b.x - a.x,
+                b.y - a.y
+            );
+
+        segments.push({
+            a,
+            b,
+            length,
+            start:totalLength
+        });
+
+        totalLength +=
+            length;
+    }
+
+    if(
+        totalLength <= 0
+    ){
+        return;
+    }
+
+    let startTime = null;
+
+    const duration =
+        Math.max(
+            4500,
+            totalLength * 10
+        );
+
+
+    function animate(
+        timestamp
+    ){
+
+        if(!startTime){
+            startTime =
+                timestamp;
+        }
+
+        let progress =
+            (
+                timestamp -
+                startTime
+            ) /
+            duration;
+
+        if(
+            progress >= 1
+        ){
+
+            startTime =
+                timestamp;
+
+            progress = 0;
+        }
+
+        const target =
+            totalLength *
+            progress;
+
+        let segment =
+            segments[
+                segments.length - 1
+            ];
+
+        for(
+            const item
+            of segments
+        ){
+
+            if(
+                target >= item.start &&
+                target <=
+                item.start +
+                item.length
+            ){
+
+                segment =
+                    item;
+
+                break;
+            }
+        }
+
+        const local =
+            segment.length <= 0
+                ? 0
+                :
+                (
+                    target -
+                    segment.start
+                ) /
+                segment.length;
+
+        const x =
+            segment.a.x +
+            (
+                segment.b.x -
+                segment.a.x
+            ) *
+            local;
+
+        const y =
+            segment.a.y +
+            (
+                segment.b.y -
+                segment.a.y
+            ) *
+            local;
+
+        walker.setAttribute(
+            "cx",
+            x
+        );
+
+        walker.setAttribute(
+            "cy",
+            y
+        );
+
+        pulse.setAttribute(
+            "cx",
+            x
+        );
+
+        pulse.setAttribute(
+            "cy",
+            y
+        );
+
+        walkerAnimationFrame =
+            requestAnimationFrame(
+                animate
+            );
+    }
+
+    walkerAnimationFrame =
+        requestAnimationFrame(
+            animate
+        );
+}
+
+
+/* =========================================================
+   ROUTE DISTANCE
+========================================================= */
+
+function calculateRouteDistance(
+    points
+){
+
+    let total = 0;
+
+    for(
+        let i = 0;
+        i < points.length - 1;
+        i++
+    ){
+
+        total +=
+            Math.hypot(
+                points[i + 1].x -
+                points[i].x,
+
+                points[i + 1].y -
+                points[i].y
+            );
+    }
+
+    return total * .45;
+}
+
+
+/* =========================================================
+   CLEAR ROUTE
+========================================================= */
+
+function clearRoute(){
+
+    route.setAttribute(
+        "d",
+        ""
+    );
+
+    routeFlow.setAttribute(
+        "d",
+        ""
+    );
+
+    routeGlow.setAttribute(
+        "d",
+        ""
+    );
+
+    endCircle.setAttribute(
+        "r",
+        "0"
+    );
+
+    arrows.innerHTML = "";
+
+    const dots =
+        document.getElementById(
+            "routeDots"
+        );
+
+    if(dots){
+        dots.remove();
+    }
+
+    const walker =
+        document.getElementById(
+            "walkingPerson"
+        );
+
+    if(walker){
+        walker.remove();
+    }
+
+    const pulse =
+        document.getElementById(
+            "walkingPulse"
+        );
+
+    if(pulse){
+        pulse.remove();
+    }
+
+    if(walkerAnimationFrame){
+
+        cancelAnimationFrame(
+            walkerAnimationFrame
+        );
+
+        walkerAnimationFrame =
+            null;
+    }
+}
+
+
+/* =========================================================
+   CENTER
+========================================================= */
+
+function centerSelected(){
+
+    if(!selectedPlace){
+        return;
+    }
+
+    zoom =
+        Math.max(
+            zoom,
+            1.15
+        );
+
+    const centerX =
+        MAP_WIDTH / 2;
+
+    const centerY =
+        MAP_HEIGHT / 2;
+
+    offsetX =
+        (
+            centerX -
+            selectedPlace.x
+        ) * .55;
+
+    offsetY =
+        (
+            centerY -
+            selectedPlace.y
+        ) * .55;
+
+    updateTransform();
+}
+
+
+/* =========================================================
+   TRANSFORM
+========================================================= */
+
+function updateTransform(){
+
+    canvas.style.transform =
+        `translate(
+            calc(-50% + ${offsetX}px),
+            calc(-50% + ${offsetY}px)
+        )
+        scale(${zoom})`;
+}
+
+
+/* =========================================================
+   ZOOM
+========================================================= */
+
+function zoomIn(){
+
+    zoom =
+        Math.min(
+            3,
+            zoom + .15
+        );
+
+    updateTransform();
+}
+
+function zoomOut(){
+
+    zoom =
+        Math.max(
+            .6,
+            zoom - .15
+        );
+
+    updateTransform();
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetMap(){
+
+    zoom = 1;
+
+    offsetX = 0;
+    offsetY = 0;
+
+    selectedPlace = null;
+
+    updateTransform();
+
+    clearRoute();
+
+    infoPanel.classList.add(
+        "hidden"
+    );
+
+    document
+        .querySelectorAll(
+            ".hotspot"
+        )
+        .forEach(
+            element=>{
+                element.classList.remove(
+                    "active"
+                );
+            }
+        );
+
+    searchInput.value = "";
+
+    searchResults.style.display =
+        "none";
+
+    status.textContent =
+        "Select a building to display the walking path from the Guard House.";
+}
+
+
+/* =========================================================
+   HOTSPOTS
+========================================================= */
+
+places.forEach(
+    (place,index)=>{
+
+        const button =
+            document.createElement(
+                "button"
+            );
+
+        button.className =
+            "hotspot";
+
+        button.style.left =
+            (
+                place.x /
+                MAP_WIDTH *
+                100
+            ) + "%";
+
+        button.style.top =
+            (
+                place.y /
+                MAP_HEIGHT *
+                100
+            ) + "%";
+
+        button.style.width =
+            (
+                place.w /
+                MAP_WIDTH *
+                100
+            ) + "%";
+
+        button.style.height =
+            (
+                place.h /
+                MAP_HEIGHT *
+                100
+            ) + "%";
+
+        button.innerHTML =
+            `<span class="hotspotLabel">
+                ${place.name}
+            </span>`;
+
+        button.addEventListener(
+            "click",
+            event=>{
+
+                event.stopPropagation();
+
+                if(didMove){
+                    return;
+                }
+
+                selectPlace(
+                    index
+                );
+            }
+        );
+
+        hotspots.appendChild(
+            button
+        );
+    }
+);
+
+
+/* =========================================================
+   SELECT PLACE
+========================================================= */
+
+function selectPlace(
+    index
+){
+
+    if(
+        index < 0 ||
+        index >= places.length
+    ){
+        return;
+    }
+
+    selectedPlace =
+        places[index];
+
+    document
+        .querySelectorAll(
+            ".hotspot"
+        )
+        .forEach(
+            (element,i)=>{
+
+                element.classList.toggle(
+                    "active",
+                    i === index
+                );
+            }
+        );
+
+    placeName.textContent =
+        selectedPlace.name;
+
+    placeDescription.textContent =
+        selectedPlace.description;
+
+    infoPanel.classList.remove(
+        "hidden"
+    );
+
+    clearRoute();
+
+    status.textContent =
+        `${selectedPlace.name} selected. Click "Show Walking Route".`;
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+searchInput.addEventListener(
+    "input",
+    ()=>{
+
+        const query =
+            searchInput.value
+                .trim()
+                .toLowerCase();
+
+        searchResults.innerHTML =
+            "";
+
+        if(!query){
+
+            searchResults.style.display =
+                "none";
+
+            return;
+        }
+
+        const matches =
+            places
+                .map(
+                    (place,index)=>({
+                        place,
+                        index
+                    })
+                )
+                .filter(
+                    item=>
+                        item.place.name
+                            .toLowerCase()
+                            .includes(
+                                query
+                            )
+                        ||
+                        item.place.description
+                            .toLowerCase()
+                            .includes(
+                                query
+                            )
+                );
+
+        matches.forEach(
+            item=>{
+
+                const result =
+                    document.createElement(
+                        "div"
+                    );
+
+                result.className =
+                    "searchItem";
+
+                result.textContent =
+                    item.place.name;
+
+                result.addEventListener(
+                    "click",
+                    ()=>{
+
+                        searchInput.value =
+                            item.place.name;
+
+                        searchResults.style.display =
+                            "none";
+
+                        selectPlace(
+                            item.index
+                        );
+
+                        centerSelected();
+
+                        drawRoute();
+                    }
+                );
+
+                searchResults.appendChild(
+                    result
+                );
+            }
+        );
+
+        searchResults.style.display =
+            matches.length
+                ? "block"
+                : "none";
+    }
+);
+
+
+/* =========================================================
+   SEARCH ENTER
+========================================================= */
+
+searchInput.addEventListener(
+    "keydown",
+    event=>{
+
+        if(
+            event.key !==
+            "Enter"
+        ){
+            return;
+        }
+
+        const query =
+            searchInput.value
+                .trim()
+                .toLowerCase();
+
+        if(!query){
+            return;
+        }
+
+        const index =
+            places.findIndex(
+                place=>
+                    place.name
+                        .toLowerCase()
+                        .includes(
+                            query
+                        )
+                    ||
+                    place.description
+                        .toLowerCase()
+                        .includes(
+                            query
+                        )
+            );
+
+        if(
+            index >= 0
+        ){
+
+            searchResults.style.display =
+                "none";
+
+            selectPlace(
+                index
+            );
+
+            centerSelected();
+
+            drawRoute();
+        }
+    }
+);
+
+
+/* =========================================================
+   VOICE COMMAND
+========================================================= */
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+let recognition = null;
+let listening = false;
+
+const voiceAliases = {
+
+    industrial:[
+        "industrial arts",
+        "industrial arts building",
+        "industrial"
+    ],
+
+    grade7:[
+        "grade 7",
+        "grade seven",
+        "grade 7 building"
+    ],
+
+    pagcor:[
+        "pagcor",
+        "pagcor building"
+    ],
+
+    canteen:[
+        "canteen",
+        "cafeteria"
+    ],
+
+    tle:[
+        "tle",
+        "tle building"
+    ],
+
+    shslab:[
+        "shs lab",
+        "senior high lab",
+        "shs laboratory"
+    ],
+
+    math:[
+        "math",
+        "math room",
+        "mathematics"
+    ],
+
+    grade9:[
+        "grade 9",
+        "grade nine"
+    ],
+
+    spa:[
+        "spa",
+        "spa building"
+    ],
+
+    mapeh:[
+        "mapeh",
+        "mapeh office"
+    ],
+
+    canteensouth:[
+        "south canteen",
+        "canteen south"
+    ],
+
+    monfort:[
+        "monfort",
+        "monfort hall"
+    ],
+
+    sps:[
+        "sps",
+        "sps room"
+    ],
+
+    gym:[
+        "gym",
+        "gymnasium",
+        "school gym"
+    ],
+
+    main:[
+        "main building",
+        "main bld",
+        "main"
+    ],
+
+    library:[
+        "library",
+        "the library"
+    ],
+
+    tencenter:[
+        "ten center",
+        "tencenter"
+    ],
+
+    alumni:[
+        "alumni",
+        "alumni hall"
+    ],
+
+    admin:[
+        "admin",
+        "admin building",
+        "administration"
+    ],
+
+    room:[
+        "room"
+    ],
+
+    ste:[
+        "ste",
+        "ste building"
+    ],
+
+    mainsouth:[
+        "main building south",
+        "main south"
+    ],
+
+    shs:[
+        "shs",
+        "shs building",
+        "senior high school building"
+    ],
+
+    coop:[
+        "coop",
+        "cooperative"
+    ],
+
+    guard:[
+        "guard house",
+        "guardhouse"
+    ]
+};
+
+
+/* =========================================================
+   NORMALIZE SPEECH
+========================================================= */
+
+function normalizeSpeech(
+    text
+){
+
+    return text
+        .toLowerCase()
+        .replace(
+            /[.,!?]/g,
+            " "
+        )
+        .replace(
+            /\s+/g,
+            " "
+        )
+        .trim();
+}
+
+
+/* =========================================================
+   FIND PLACE FROM VOICE
+========================================================= */
+
+function findPlaceFromVoice(
+    text
+){
+
+    const normalized =
+        normalizeSpeech(
+            text
+        );
+
+    let bestIndex = -1;
+    let bestScore = 0;
+
+    const candidates = [];
+
+    places.forEach(
+        (place,index)=>{
+
+            const aliases =
+                voiceAliases[
+                    place.node
+                ] || [];
+
+            aliases.forEach(
+                alias=>{
+
+                    candidates.push({
+                        index,
+                        alias:
+                            normalizeSpeech(
+                                alias
+                            )
+                    });
+                }
+            );
+
+            candidates.push({
+                index,
+                alias:
+                    normalizeSpeech(
+                        place.name
+                    )
+            });
+
+            candidates.push({
+                index,
+                alias:
+                    normalizeSpeech(
+                        place.description
+                    )
+            });
+        }
+    );
+
+    candidates.sort(
+        (a,b)=>
+            b.alias.length -
+            a.alias.length
+    );
+
+    for(
+        const candidate
+        of candidates
+    ){
+
+        if(
+            normalized.includes(
+                candidate.alias
+            )
+        ){
+
+            if(
+                candidate.alias.length >
+                bestScore
+            ){
+
+                bestScore =
+                    candidate.alias.length;
+
+                bestIndex =
+                    candidate.index;
+            }
+        }
+    }
+
+    return bestIndex;
+}
+
+
+/* =========================================================
+   SPEAK
+========================================================= */
+
+function speak(
+    text
+){
+
+    if(
+        !("speechSynthesis" in window)
+    ){
+        return;
+    }
+
+    try{
+
+        window.speechSynthesis.cancel();
+
+        const utterance =
+            new SpeechSynthesisUtterance(
+                text
+            );
+
+        utterance.rate =
+            .95;
+
+        window.speechSynthesis.speak(
+            utterance
+        );
+
+    }catch(error){
+
+        console.log(
+            error
+        );
+    }
+}
+
+
+/* =========================================================
+   VOICE HANDLER
+========================================================= */
+
+function handleVoiceCommand(
+    command
+){
+
+    const text =
+        normalizeSpeech(
+            command
+        );
+
+    if(!text){
+        return;
+    }
+
+    if(
+        /\b(reset|clear map|start over)\b/
+            .test(text)
+    ){
+
+        resetMap();
+
+        status.textContent =
+            "🎙️ Map reset.";
+
+        speak(
+            "The map has been reset."
+        );
+
+        return;
+    }
+
+    if(
+        /\b(zoom in|zoom closer|make bigger)\b/
+            .test(text)
+    ){
+
+        zoomIn();
+
+        status.textContent =
+            "🎙️ Zoomed in.";
+
+        speak(
+            "Zooming in."
+        );
+
+        return;
+    }
+
+    if(
+        /\b(zoom out|zoom away|make smaller)\b/
+            .test(text)
+    ){
+
+        zoomOut();
+
+        status.textContent =
+            "🎙️ Zoomed out.";
+
+        speak(
+            "Zooming out."
+        );
+
+        return;
+    }
+
+    if(
+        /\b(fullscreen|full screen)\b/
+            .test(text)
+    ){
+
+        document
+            .getElementById(
+                "fullscreenBtn"
+            )
+            .click();
+
+        return;
+    }
+
+    if(
+        /\b(main gate|go to gate|show gate|gate)\b/
+            .test(text)
+    ){
+
+        resetMap();
+
+        status.textContent =
+            "📍 Guard House. Select a destination.";
+
+        speak(
+            "You are at the Guard House."
+        );
+
+        return;
+    }
+
+    if(
+        /\b(close|close panel|hide)\b/
+            .test(text)
+    ){
+
+        infoPanel.classList.add(
+            "hidden"
+        );
+
+        status.textContent =
+            "🎙️ Information panel closed.";
+
+        speak(
+            "Information panel closed."
+        );
+
+        return;
+    }
+
+    if(
+        /\b(center|centre|center map|centre map)\b/
+            .test(text)
+        &&
+        selectedPlace
+    ){
+
+        centerSelected();
+
+        speak(
+            `Centering on ${selectedPlace.name}.`
+        );
+
+        return;
+    }
+
+    const index =
+        findPlaceFromVoice(
+            text
+        );
+
+    if(
+        index >= 0
+    ){
+
+        searchInput.value =
+            places[index].name;
+
+        searchResults.style.display =
+            "none";
+
+        selectPlace(
+            index
+        );
+
+        centerSelected();
+
+        drawRoute();
+
+        status.textContent =
+            `🎙️ Walking route to ${places[index].name}.`;
+
+        speak(
+            `Walking route to ${places[index].name}. Follow the highlighted path.`
+        );
+
+        return;
+    }
+
+    status.textContent =
+        `🎙️ I heard "${command}", but I could not find that building.`;
+}
+
+
+/* =========================================================
+   START VOICE
+========================================================= */
+
+function startVoiceCommand(){
+
+    if(!SpeechRecognition){
+
+        status.textContent =
+            "🎙️ Voice commands are not supported in this browser.";
+
+        return;
+    }
+
+    if(listening){
+
+        try{
+            recognition.stop();
+        }catch(error){}
+
+        return;
+    }
+
+    recognition =
+        new SpeechRecognition();
+
+    recognition.lang =
+        "en-US";
+
+    recognition.continuous =
+        false;
+
+    recognition.interimResults =
+        false;
+
+    recognition.maxAlternatives =
+        3;
+
+    recognition.onstart =
+        ()=>{
+
+            listening = true;
+
+            status.textContent =
+                "🎙️ Listening... Say a building or command.";
+        };
+
+    recognition.onresult =
+        event=>{
+
+            const result =
+                event.results[
+                    event.results.length - 1
+                ];
+
+            handleVoiceCommand(
+                result[0].transcript
+            );
+        };
+
+    recognition.onerror =
+        event=>{
+
+            listening = false;
+
+            if(
+                event.error ===
+                "not-allowed"
+            ){
+
+                status.textContent =
+                    "🎙️ Microphone permission was denied.";
+
+            }else if(
+                event.error ===
+                "no-speech"
+            ){
+
+                status.textContent =
+                    "🎙️ No speech detected. Try again.";
+
+            }else{
+
+                status.textContent =
+                    "🎙️ Voice recognition error. Please try again.";
+            }
+        };
+
+    recognition.onend =
+        ()=>{
+
+            listening = false;
+        };
+
+    try{
+
+        recognition.start();
+
+    }catch(error){
+
+        listening = false;
+    }
+}
+
+
+voiceButton.addEventListener(
+    "click",
+    event=>{
+
+        event.stopPropagation();
+
+        startVoiceCommand();
+    }
+);
+
+
+voiceButton.addEventListener(
+    "keydown",
+    event=>{
+
+        if(
+            event.key === "Enter" ||
+            event.key === " "
+        ){
+
+            event.preventDefault();
+
+            startVoiceCommand();
+        }
+    }
+);
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+document
+    .getElementById(
+        "routeBtn"
+    )
+    .addEventListener(
+        "click",
+        drawRoute
+    );
+
+document
+    .getElementById(
+        "centerBtn"
+    )
+    .addEventListener(
+        "click",
+        centerSelected
+    );
+
+document
+    .getElementById(
+        "close"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            infoPanel.classList.add(
+                "hidden"
+            );
+        }
+    );
+
+document
+    .getElementById(
+        "resetBtn"
+    )
+    .addEventListener(
+        "click",
+        resetMap
+    );
+
+document
+    .getElementById(
+        "gateBtn"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            resetMap();
+
+            status.textContent =
+                "📍 You are at the Guard House. Select a destination.";
+        }
+    );
+
+document
+    .getElementById(
+        "zoomIn"
+    )
+    .addEventListener(
+        "click",
+        zoomIn
+    );
+
+document
+    .getElementById(
+        "zoomOut"
+    )
+    .addEventListener(
+        "click",
+        zoomOut
+    );
+
+
+/* =========================================================
+   FULLSCREEN
+========================================================= */
+
+document
+    .getElementById(
+        "fullscreenBtn"
+    )
+    .addEventListener(
+        "click",
+        async()=>{
+
+            try{
+
+                if(
+                    !document.fullscreenElement
+                ){
+
+                    await document
+                        .documentElement
+                        .requestFullscreen();
+
+                }else{
+
+                    await document
+                        .exitFullscreen();
+                }
+
+            }catch(error){
+
+                console.log(
+                    error
+                );
+            }
+        }
+    );
+
+
+/* =========================================================
+   CLOCK
+========================================================= */
+
+function updateClock(){
+
+    const now =
+        new Date();
+
+    const options = {
+
+        weekday:"long",
+        month:"long",
+        day:"numeric",
+        year:"numeric"
+
+    };
+
+    document
+        .getElementById(
+            "clockDate"
+        )
+        .textContent =
+        now.toLocaleDateString(
+            "en-US",
+            options
+        );
+
+    let hours =
+        now.getHours();
+
+    const minutes =
+        String(
+            now.getMinutes()
+        ).padStart(
+            2,
+            "0"
+        );
+
+    const seconds =
+        String(
+            now.getSeconds()
+        ).padStart(
+            2,
+            "0"
+        );
+
+    const ampm =
+        hours >= 12
+            ? "PM"
+            : "AM";
+
+    hours =
+        hours % 12 ||
+        12;
+
+    document
+        .getElementById(
+            "clock"
+        )
+        .textContent =
+        `${String(hours).padStart(2,"0")}:${minutes}:${seconds} ${ampm}`;
+}
+
+setInterval(
+    updateClock,
+    1000
+);
+
+updateClock();
+
+
+/* =========================================================
+   WHEEL ZOOM
+========================================================= */
+
+viewport.addEventListener(
+    "wheel",
+    event=>{
+
+        event.preventDefault();
+
+        if(
+            event.deltaY < 0
+        ){
+
+            zoomIn();
+
+        }else{
+
+            zoomOut();
+        }
+
+    },
+    {
+        passive:false
+    }
+);
+
+
+/* =========================================================
+   DRAG / PAN
+========================================================= */
+
+viewport.addEventListener(
+    "pointerdown",
+    event=>{
+
+        dragging = true;
+
+        didMove = false;
+
+        pointerStartX =
+            event.clientX;
+
+        pointerStartY =
+            event.clientY;
+
+        originalOffsetX =
+            offsetX;
+
+        originalOffsetY =
+            offsetY;
+
+        viewport.classList.add(
+            "dragging"
+        );
+
+        viewport.setPointerCapture(
+            event.pointerId
+        );
+    }
+);
+
+
+viewport.addEventListener(
+    "pointermove",
+    event=>{
+
+        if(!dragging){
+            return;
+        }
+
+        const dx =
+            event.clientX -
+            pointerStartX;
+
+        const dy =
+            event.clientY -
+            pointerStartY;
+
+        if(
+            Math.abs(dx) +
+            Math.abs(dy) > 5
+        ){
+
+            didMove = true;
+        }
+
+        offsetX =
+            originalOffsetX +
+            dx;
+
+        offsetY =
+            originalOffsetY +
+            dy;
+
+        updateTransform();
+    }
+);
+
+
+viewport.addEventListener(
+    "pointerup",
+    event=>{
+
+        dragging = false;
+
+        viewport.classList.remove(
+            "dragging"
+        );
+
+        try{
+
+            viewport.releasePointerCapture(
+                event.pointerId
+            );
+
+        }catch(e){}
+
+        setTimeout(
+            ()=>{
+
+                didMove = false;
+
+            },
+            80
+        );
+    }
+);
+
+
+viewport.addEventListener(
+    "pointercancel",
+    ()=>{
+
+        dragging = false;
+
+        viewport.classList.remove(
+            "dragging"
+        );
+    }
+);
+
+
+/* =========================================================
+   KEYBOARD
+========================================================= */
+
+document.addEventListener(
+    "keydown",
+    event=>{
+
+        if(
+            event.key ===
+            "Escape"
+        ){
+
+            infoPanel.classList.add(
+                "hidden"
+            );
+
+            searchResults.style.display =
+                "none";
+        }
+
+        if(
+            event.key ===
+            "+"
+        ){
+            zoomIn();
+        }
+
+        if(
+            event.key ===
+            "-"
+        ){
+            zoomOut();
+        }
+
+        if(
+            event.key.toLowerCase() ===
+            "r" &&
+            !event.ctrlKey &&
+            !event.altKey &&
+            !event.metaKey &&
+            document.activeElement !==
+            searchInput
+        ){
+
+            resetMap();
+        }
+
+        if(
+            event.ctrlKey &&
+            event.code ===
+            "Space"
+        ){
+
+            event.preventDefault();
+
+            startVoiceCommand();
+        }
+    }
+);
+
+
+/* =========================================================
+   CLICK OUTSIDE SEARCH
+========================================================= */
+
+document.addEventListener(
+    "click",
+    event=>{
+
+        if(
+            !event.target.closest(
+                ".search"
+            )
+        ){
+
+            searchResults.style.display =
+                "none";
+        }
+    }
+);
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+updateTransform();
+
+
+/* =========================================================
+   CALIBRATED WALKING ROUTES — BASED ON THE USER'S PEN MARKS
+   Coordinates below use the ORIGINAL SVG viewBox (1574 x 999).
+   They are mapped from the supplied 1238 x 848 campus image.
+   No automatic straight-line shortcuts are generated.
+========================================================= */
+(function installMarkedWalkingRoutes(){
+    const SX = 1574 / 1238;
+    const SY = 999 / 848;
+    const P = (x,y) => ({x:x*SX, y:y*SY});
+
+    // Intersections and bends along the hand-marked walkways.
+    const routeNodes = {
+      guard:P(510,585),
+      south:P(510,650), south2:P(690,650), south3:P(900,650), south4:P(1080,650),
+      west1:P(420,545), west2:P(330,545), west3:P(245,545),
+      westUpper:P(500,390), westMid:P(535,475), center:P(535,380), centerTop:P(535,270),
+      gradeBend:P(455,305), gradeLeft:P(340,365), pagcor:P(175,585),
+      topLeft:P(535,210), topMid:P(700,210), topRight:P(900,210), topFar:P(1080,210),
+      topIndustrial:P(900,115), topIndustrialRight:P(1080,115),
+      midLeft:P(650,390), midCenter:P(760,390), midRight:P(900,390),
+      rightTop:P(1120,270), rightMid:P(1120,390), rightLow:P(1120,520), rightBottom:P(1120,650),
+      gymLeft:P(650,480), gymBottom:P(760,465), mainLeft:P(835,480), mainRight:P(990,480),
+      rightLibrary:P(1080,355), rightMonfort:P(1080,285), rightAlumni:P(1080,570), rightCoop:P(1160,650)
+    };
+    const routeEdges = [
+      ['guard','south'],['south','south2'],['south2','south3'],['south3','south4'],['south4','rightBottom'],
+      ['guard','west1'],['west1','west2'],['west2','west3'],['west2','westUpper'],
+      ['westUpper','westMid'],['westMid','center'],['center','centerTop'],
+      ['centerTop','topLeft'],['topLeft','topMid'],['topMid','topRight'],['topRight','topFar'],
+      ['topRight','topIndustrial'],['topIndustrial','topIndustrialRight'],['topIndustrialRight','topFar'],
+      ['centerTop','gradeBend'],['gradeBend','gradeLeft'],['gradeLeft','west3'],['west3','pagcor'],
+      ['center','midLeft'],['midLeft','midCenter'],['midCenter','midRight'],['midRight','rightMid'],
+      ['rightTop','rightMid'],['topFar','rightTop'],['rightMid','rightLow'],['rightLow','rightBottom'],
+      ['midLeft','gymLeft'],['gymLeft','gymBottom'],['gymBottom','mainLeft'],['mainLeft','mainRight'],
+      ['mainRight','rightLow'],['rightTop','rightMonfort'],['rightMonfort','rightLibrary'],
+      ['rightLibrary','rightMid'],['rightLow','rightAlumni'],['rightAlumni','rightBottom'],
+      ['rightBottom','rightCoop']
+    ];
+    const adjacency = {};
+    Object.keys(routeNodes).forEach(k=>adjacency[k]=[]);
+    routeEdges.forEach(([a,b])=>{
+      const d=Math.hypot(routeNodes[a].x-routeNodes[b].x,routeNodes[a].y-routeNodes[b].y);
+      adjacency[a].push({node:b,cost:d}); adjacency[b].push({node:a,cost:d});
+    });
+
+    // Destination approach points are on the nearest open corridor, outside buildings.
+    // The attachment specifies the walkway intersection used to reach each destination.
+    const destinations = {
+      guard: {point:P(510,585), attach:'guard'},
+      admin: {point:P(400,535), attach:'west1'},
+      room: {point:P(500,420), attach:'westUpper'},
+      ste: {point:P(500,375), attach:'westUpper'},
+      grade7: {point:P(360,345), attach:'gradeLeft'},
+      pagcor: {point:P(155,600), attach:'pagcor'},
+      canteen: {point:P(500,175), attach:'topLeft'},
+      industrial: {point:P(900,100), attach:'topIndustrial'},
+      tle: {point:P(760,205), attach:'topMid'},
+      shslab: {point:P(970,205), attach:'topRight'},
+      math: {point:P(1080,205), attach:'topFar'},
+      grade9: {point:P(1160,220), attach:'rightTop'},
+      spa: {point:P(600,380), attach:'midLeft'},
+      mapeh: {point:P(700,300), attach:'topMid'},
+      canteensouth: {point:P(880,300), attach:'topRight'},
+      monfort: {point:P(1080,285), attach:'rightMonfort'},
+      sps: {point:P(1160,430), attach:'rightMid'},
+      gym: {point:P(650,465), attach:'gymLeft'},
+      main: {point:P(990,465), attach:'mainRight'},
+      library: {point:P(1080,355), attach:'rightLibrary'},
+      tencenter: {point:P(1080,490), attach:'rightLow'},
+      alumni: {point:P(1080,570), attach:'rightAlumni'},
+      shs: {point:P(800,635), attach:'south3'},
+      coop: {point:P(1160,650), attach:'rightCoop'},
+      mainsouth: {point:P(760,620), attach:'south2'}
+    };
+
+    function shortestRoute(start, finish){
+      const dist={}, prev={}, todo=new Set(Object.keys(adjacency));
+      Object.keys(adjacency).forEach(k=>dist[k]=Infinity);
+      dist[start]=0;
+      while(todo.size){
+        let u=null, best=Infinity;
+        todo.forEach(k=>{if(dist[k]<best){best=dist[k];u=k;}});
+        if(u===null || best===Infinity) break;
+        todo.delete(u);
+        if(u===finish) break;
+        adjacency[u].forEach(e=>{
+          if(todo.has(e.node) && dist[u]+e.cost<dist[e.node]){
+            dist[e.node]=dist[u]+e.cost; prev[e.node]=u;
+          }
+        });
+      }
+      if(start!==finish && prev[finish]===undefined) return [];
+      const path=[finish]; let cur=finish;
+      while(cur!==start){cur=prev[cur]; if(cur===undefined)return []; path.unshift(cur);}
+      return path;
+    }
+
+    // Override the old graph-based router: use only the explicitly marked walkway network.
+    getRealisticRoute = function(place){
+      if(!place) return [];
+      const target=destinations[place.node];
+      if(!target) return [];
+      const names=shortestRoute('guard',target.attach);
+      if(!names.length) return [];
+      const pts=names.map(n=>({x:routeNodes[n].x,y:routeNodes[n].y}));
+      const last=pts[pts.length-1];
+      if(Math.hypot(last.x-target.point.x,last.y-target.point.y)>1) pts.push(target.point);
+      return pts;
+    };
+
+    // Replace route drawing with visible red line, arrows, animated walker, and clear directions.
+    drawRoute = function(){
+      if(!selectedPlace){ status.textContent='Select a building first.'; return; }
+      clearRoute();
+      const points=getRealisticRoute(selectedPlace);
+      if(points.length<2){ status.textContent='A marked walking route is not configured for this destination yet.'; return; }
+      const d=createRealisticPath(points);
+      [route,routeFlow,routeGlow].forEach(el=>el.setAttribute('d',d));
+      const end=points[points.length-1];
+      endCircle.setAttribute('cx',end.x); endCircle.setAttribute('cy',end.y); endCircle.setAttribute('r','11');
+      drawRealisticArrows(points); createWalkingDots(points); animateWalker(points);
+      const meters=calculateRouteDistance(points);
+      const mins=Math.max(1,Math.ceil(meters/75));
+      const steps=[];
+      for(let i=1;i<points.length;i++){
+        const a=points[i-1], b=points[i];
+        const dx=b.x-a.x, dy=b.y-a.y;
+        let dir;
+        if(Math.abs(dx)>Math.abs(dy)) dir=dx>0?'right':'left';
+        else dir=dy>0?'down':'up';
+        const seg=Math.round(Math.hypot(dx,dy)*.45);
+        if(seg>8) steps.push(`Go ${dir} along the marked walkway for about ${seg} m`);
+      }
+      status.textContent=`WALKING DIRECTIONS: Guard House → ${selectedPlace.name}. ${steps.join('; then ')}; destination is at the building-side entrance. Approx. ${Math.round(meters)} m, ${mins} min. Follow the red line and arrows.`;
+      // Keep the start marker at the Guard House, not the campus gate.
+      const start=document.getElementById('startCircle');
+      if(start){start.setAttribute('cx',routeNodes.guard.x);start.setAttribute('cy',routeNodes.guard.y);}
+    };
+
+    // Align the map's route start marker with the actual Guard House position.
+    const start=document.getElementById('startCircle');
+    if(start){start.setAttribute('cx',routeNodes.guard.x);start.setAttribute('cy',routeNodes.guard.y);}
+})();
+
+</script>
+
+</body>
+</html>

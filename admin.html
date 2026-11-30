@@ -1,0 +1,281 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DNHS iCampus Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"> 
+  
+<style>  
+*{  
+margin:0;  
+padding:0;  
+box-sizing:border-box;  
+font-family:'Poppins',sans-serif;  
+}  
+  
+/* NAVBAR */  
+header{  
+position:fixed;  
+top:0;  
+left:0;  
+width:100%;  
+display:flex;  
+justify-content:space-between;  
+align-items:center;  
+padding:12px 40px;  
+background:rgba(11,42,91,0.9);  
+backdrop-filter:blur(10px);  
+z-index:100;  
+}  
+  
+.header-content{  
+display:flex;  
+align-items:center;  
+gap:12px;  
+}  
+  
+.header-content img{  
+width:45px;  
+height:45px;  
+border-radius:50%;  
+border:2px solid #f4c430;  
+}  
+  
+.header-content h1{  
+color:white;  
+font-size:16px;  
+}  
+  
+nav{  
+display:flex;  
+gap:10px;  
+flex-wrap:wrap;  
+}  
+  
+nav a{  
+color:white;  
+text-decoration:none;  
+padding:8px 12px;  
+border-radius:6px;  
+font-size:13px;  
+transition:0.3s;  
+}  
+  
+nav a:hover{  
+background:rgba(255,255,255,0.2);  
+}  
+  
+nav a.active{  
+background:#f4c430;  
+color:#0b2a5b;  
+font-weight:600;  
+}  
+  
+/* BACKGROUND */  
+body{  
+height:100vh;  
+display:flex;  
+justify-content:center;  
+align-items:center;  
+padding-top:80px;  
+background:linear-gradient(rgba(11,42,91,0.75),rgba(11,42,91,0.85)), 
+url("images/background.jfif") center/cover no-repeat;  
+}  
+  
+/* LOGIN BOX */  
+.container{  
+width:380px;  
+padding:30px;  
+border-radius:20px;  
+background:rgba(255,255,255,0.15);  
+backdrop-filter:blur(18px);  
+box-shadow:0 15px 40px rgba(0,0,0,0.5);  
+text-align:center;  
+color:#fff;  
+}  
+  
+.logo{  
+width:70px;  
+margin-bottom:10px;  
+border-radius:50%;  
+border:2px solid #f4c430;  
+}  
+  
+h2{  
+margin-bottom:5px;  
+font-weight:600;  
+}  
+  
+.subtitle{  
+font-size:14px;  
+margin-bottom:20px;  
+color:#f1f1f1;  
+}  
+  
+.tabs{  
+display:flex;  
+margin-bottom:20px;  
+border-radius:10px;  
+overflow:hidden;  
+}  
+  
+.tab{  
+flex:1;  
+padding:10px;  
+cursor:pointer;  
+background:rgba(255,255,255,0.25);  
+font-weight:600;  
+transition:0.3s;  
+color:white;  
+}  
+  
+.tab.active{  
+background:#f4c430;  
+color:#0b2a5b;  
+}  
+  
+.input-group{  
+display:flex;  
+align-items:center;  
+background:rgba(255,255,255,0.9);  
+padding:12px;  
+border-radius:10px;  
+margin-bottom:12px;  
+}  
+  
+.input-group i{  
+margin-right:10px;  
+color:#0b2a5b;  
+}  
+  
+.input-group input{  
+border:none;  
+background:transparent;  
+outline:none;  
+width:100%;  
+color:#000;  
+}  
+  
+.main-btn{  
+width:100%;  
+padding:12px;  
+border:none;  
+border-radius:10px;  
+background:#f4c430;  
+color:#0b2a5b;  
+font-weight:bold;  
+cursor:pointer;  
+transition:0.3s;  
+}  
+  
+.main-btn:hover{  
+background:white;  
+}  
+  
+.footer-text{  
+margin-top:10px;  
+font-size:12px;  
+color:#e0e0e0;  
+}  
+</style>  
+</head>  
+  
+<body>  
+  
+<header>  
+<div class="header-content">  
+<img src="images/dnhs_logo.jpg">  
+<h1>DNHS Admin Portal</h1>  
+</div>  
+  
+<nav>  
+<a href="home.html">Home</a>  
+<a href="about.html">About</a>  
+<a href="admin.html">Admin</a>  
+</nav>  
+</header>  
+  
+<!-- LOGIN BOX -->  
+<div class="container">  
+  
+<img src="images/dnhs_logo.jpg" class="logo">  
+  
+<h2>DNHS Portal</h2>  
+<p class="subtitle" id="subtitle">Admin Login</p>  
+  
+<div class="tabs">  
+<div class="tab active" id="loginTab" onclick="switchTab(true)">Login</div>  
+<div class="tab" id="registerTab" onclick="switchTab(false)">Register</div>  
+</div>  
+  
+<div class="input-group">  
+<i class="fa fa-user"></i>  
+<input id="user" placeholder="Username">  
+</div>  
+  
+<div class="input-group">  
+<i class="fa fa-lock"></i>  
+<input id="pass" type="password" placeholder="Password">  
+</div>  
+  
+<button class="main-btn" id="actionBtn" onclick="handleAuth()">Login</button>  
+  
+<p class="footer-text">Dumangas National High School System</p>  
+  
+</div>  
+  
+<script>  
+  
+let isLogin = true;  
+  
+function switchTab(mode){  
+    isLogin = mode;  
+  
+    loginTab.classList.toggle("active", mode);  
+    registerTab.classList.toggle("active", !mode);  
+  
+    subtitle.innerText = mode ? "Admin Login" : "Create Account";  
+  
+    document.getElementById("actionBtn").innerText = mode ? "Login" : "Register";  
+}  
+  
+function handleAuth(){  
+  
+    let u = user.value;  
+    let p = pass.value;  
+  
+    if(!u || !p){  
+        alert("Please fill all fields");  
+        return;  
+    }  
+  
+    if(isLogin){  
+  
+        let su = localStorage.getItem("username");  
+        let sp = localStorage.getItem("password");  
+  
+        if(u === su && p === sp){  
+            // Directly go to dashboard — no success message
+            window.location.href = "dashboard.html";  
+        }else{  
+            alert("Invalid credentials");  
+        }  
+  
+    }else{  
+  
+        localStorage.setItem("username", u);  
+        localStorage.setItem("password", p);  
+  
+        // Switch directly back to Login — no registration message
+        switchTab(true);  
+    }  
+  
+}  
+  
+</script>  
+  
+</body>  
+</html>

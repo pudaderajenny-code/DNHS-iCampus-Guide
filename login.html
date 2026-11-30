@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DNHS Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:Poppins,sans-serif;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#0b2a5b;
+}
+
+.box{
+background:white;
+padding:25px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+button{
+width:100%;
+padding:10px;
+border:none;
+cursor:pointer;
+background:#0d47a1;
+color:white;
+font-weight:bold;
+border-radius:6px;
+}
+
+button:hover{
+background:#f4c430;
+color:black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Admin Login</h2>
+
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+</div>
+
+<script>
+function login(){
+
+let data = {
+username: document.getElementById("user").value,
+password: document.getElementById("pass").value
+};
+
+fetch("login.php", {
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify(data)
+})
+
+.then(res => res.json())
+.then(res => {
+
+if(res.status === "success"){
+
+// store session in browser
+sessionStorage.setItem("auth","true");
+
+// redirect to dashboard (PHP version)
+window.location.href = "dashboard.php";
+
+}else{
+alert("Invalid credentials");
+}
+
+})
+.catch(err => {
+console.error("Error:", err);
+alert("Server error. Try again.");
+});
+
+}
+</script>
+
+</body>
+</html>
